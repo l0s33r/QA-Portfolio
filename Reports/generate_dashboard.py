@@ -1,219 +1,276 @@
-"""Генератор HTML-дашборда по реальным логам прогонов.
+"""Render an honest snapshot of tracked historical evidence, not a live status page."""
 
-Читает логи из соседних папок, извлекает метрики regex'ами и собирает
-самостоятельный HTML-файл без внешних CDN.
-
-Запуск:
-    python generate_dashboard.py
-"""
+from __future__ import annotations
 
 import csv
 import html
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def read(path: str) -> str:
-    file = ROOT / path
+def read(root: Path, path: str) -> str:
+    file = root / path
     return file.read_text(encoding="utf-8", errors="replace") if file.exists() else ""
 
 
-def grab(pattern: str, text: str, default="—") -> str:
+def number(pattern: str, text: str, cast=int):
     match = re.search(pattern, text)
-    if not match:
-        return default
-    return match.group(1) if match.groups() else match.group(0)
+    return cast(match.group(1)) if match else None
 
 
-def collect() -> dict:
-    pytest_log = read("05_Automation/artifacts/pytest-run.log")
-    newman_log = read("03_API_Testing/artifacts/newman-run.log")
-    sql_log = read("04_SQL/artifacts/query-results.log")
-    mobile_log = read("12_Mobile_Testing/artifacts/mobile-run.log")
-    bugs = read("02_Bug_Reports/Bug_Reports.md")
-    axe_raw = read("11_Accessibility/artifacts/axe-results.json")
+def pytest_summary(text: str) -> dict:
+    lines = [
+        line
+        for line in text.splitlines()
+        if re.search(
+            r"\b(?:\d+ passed|\d+ failed|\d+ errors?|\d+ skipped|\d+ xfailed|\d+ xpassed)\b",
+            line,
+        )
+        and re.search(r"\bin [\d.]+s", line)
+    ]
+    if not lines:
+        return {
+            "passed": None,
+            "failed": None,
+            "errors": None,
+            "skipped": None,
+            "xfailed": None,
+            "xpassed": None,
+            "duration_s": None,
+        }
+    final = lines[-1]
 
-    stats_path = ROOT / "07_Performance_Testing/artifacts/locust-results_stats.csv"
-    load = {}
-    if stats_path.exists():
-        with stats_path.open(encoding="utf-8") as handle:
+    def count(label):
+        return number(r"(\d+)\s+" + label + r"\b", final) or 0
+
+    return {
+        "passed": count("passed"),
+        "failed": count("failed"),
+        "errors": count("errors?"),
+        "skipped": count("skipped"),
+        "xfailed": count("xfailed"),
+        "xpassed": count("xpassed"),
+        "duration_s": number(r"\bin ([\d.]+)s", final, float),
+    }
+
+
+def newman_summary(text: str) -> dict:
+    def row(label):
+        pattern = rf"{label}\s*│\s*(\d+)\s*│\s*(\d+)"
+        match = re.search(pattern, text)
+        return (int(match.group(1)), int(match.group(2))) if match else (None, None)
+
+    requests, request_failures = row("requests")
+    assertions, failed = row("assertions")
+    return {
+        "requests": requests,
+        "request_failures": request_failures,
+        "assertions": assertions,
+        "failed": failed,
+        "avg_ms": number(r"average response time: (\d+)ms", text),
+    }
+
+
+def numeric(value, cast=float):
+    try:
+        return cast(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def collect(root: Path = ROOT) -> dict:
+    ui = read(root, "05_Automation/artifacts/pytest-run.log")
+    api = read(root, "03_API_Testing/artifacts/newman-run.log")
+    sql = read(root, "04_SQL/artifacts/query-results.log")
+    mobile = read(root, "12_Mobile_Testing/artifacts/mobile-run.log")
+    bugs = read(root, "02_Bug_Reports/Bug_Reports.md")
+    axe_raw = read(root, "11_Accessibility/artifacts/axe-results.json")
+    aggregate = {}
+    stats = root / "07_Performance_Testing/artifacts/locust-results_stats.csv"
+    if stats.exists():
+        with stats.open(encoding="utf-8", newline="") as handle:
             for row in csv.DictReader(handle):
-                if row["Name"] == "Aggregated":
-                    load = row
-
-    axe = json.loads(axe_raw) if axe_raw.strip() else []
-    open_bugs = len(re.findall(r"^\| BUG-\d+ \|.*\| Open \|$", bugs, re.M))
-    closed_bugs = len(
-        re.findall(r"^\| BUG-\d+ \|.*\| Closed \(Not a Bug\) \|$", bugs, re.M)
-    )
-
-    data = {
-        "generated_at": "2026-11-30",
-        "ui": {
-            "passed": grab(r"(\d+) passed", pytest_log, "0"),
-            "duration": grab(r"passed in ([\d.]+s)", pytest_log),
+                if row.get("Name") == "Aggregated":
+                    aggregate = row
+    try:
+        axe = json.loads(axe_raw) if axe_raw.strip() else None
+        if not isinstance(axe, list) or not axe:
+            axe = None
+        a11y = (
+            {
+                "violations": sum(len(page["violations"]) for page in axe),
+                "passes": sum(page["passes_count"] for page in axe),
+                "pages": len(axe),
+            }
+            if axe is not None
+            else {"violations": None, "passes": None, "pages": None}
+        )
+    except (ValueError, TypeError, KeyError):
+        a11y = {"violations": None, "passes": None, "pages": None}
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "scope": "tracked practice evidence; not live CI status",
+        "ui": pytest_summary(ui),
+        "api": newman_summary(api),
+        "sql": {
+            "queries": number(r"Queries executed: (\d+)", sql),
+            "expectation_failures": number(r"Expectation failures: (\d+)", sql),
         },
-        "api": {
-            "requests": grab(r"requests\s*│\s*(\d+)", newman_log, "0"),
-            "assertions": grab(r"assertions\s*│\s*(\d+)", newman_log, "0"),
-            "failed": grab(r"assertions\s*│\s*\d+\s*│\s*(\d+)", newman_log, "0"),
-            "avg_ms": grab(r"average response time: (\d+)ms", newman_log),
-        },
-        "sql": {"queries": grab(r"Выполнено запросов: (\d+)", sql_log, "0")},
-        "mobile": {
-            "passed": grab(r"(\d+) passed", mobile_log, "0"),
-            "xfailed": grab(r"(\d+) xfailed", mobile_log, "0"),
-        },
+        "mobile": pytest_summary(mobile),
         "load": {
-            "requests": load.get("Request Count", "—"),
-            "failures": load.get("Failure Count", "—"),
-            "avg_ms": grab(r"^[\d.]+", load.get("Average Response Time", "—")),
-            "p95_ms": load.get("95%", "—"),
-            "rps": f"{float(grab(r'^[\d.]+', load.get('Requests/s', '0'))):.2f}",
+            "requests": numeric(aggregate.get("Request Count"), int),
+            "failures": numeric(aggregate.get("Failure Count"), int),
+            "avg_ms": numeric(aggregate.get("Average Response Time")),
+            "p95_ms": numeric(aggregate.get("95%")),
+            "rps": numeric(aggregate.get("Requests/s")),
         },
-        "a11y": {
-            "violations": sum(len(page.get("violations", [])) for page in axe),
-            "passes": sum(page.get("passes_count", 0) for page in axe),
-            "pages": len(axe),
+        "a11y": a11y,
+        "bugs": {
+            "open": len(re.findall(r"^\| BUG-\d+ \|.*\| Open \|$", bugs, re.M))
+            if bugs
+            else None,
+            "closed_not_bug": len(
+                re.findall(r"^\| BUG-\d+ \|.*\| Closed \(Not a Bug\) \|$", bugs, re.M)
+            )
+            if bugs
+            else None,
         },
-        "bugs": {"open": open_bugs, "closed_not_bug": closed_bugs},
         "screenshots": sorted(
-            p.name for p in (ROOT / "13_Evidence/artifacts").glob("*.png")
+            p.name for p in (root / "13_Evidence/artifacts").glob("*.png")
         ),
     }
-    return data
 
 
-def bar(label: str, value: str, pct: int, color: str = "#2e7d5b") -> str:
-    return (
-        f'<div class="row"><span class="label">{html.escape(label)}</span>'
-        f'<div class="track"><div class="fill" style="width:{pct}%;background:{color}"></div></div>'
-        f'<span class="value">{html.escape(str(value))}</span></div>'
-    )
+def show(value, digits: int | None = None) -> str:
+    if value is None:
+        return "Unavailable"
+    if digits is not None and isinstance(value, (int, float)):
+        return f"{value:.{digits}f}"
+    return str(value)
 
 
-def card(title: str, value: str, subtitle: str) -> str:
-    return (
-        f'<div class="card"><div class="card-title">{html.escape(title)}</div>'
-        f'<div class="card-value">{html.escape(str(value))}</div>'
-        f'<div class="card-sub">{html.escape(subtitle)}</div></div>'
+def pct(passed, total) -> str:
+    if passed is None or total is None or total <= 0:
+        return "Unavailable"
+    return f"{100 * passed / total:.1f}%"
+
+
+def summarize_counts(data) -> str:
+    return " · ".join(
+        f"{show(data[key])} {key}"
+        for key in ("passed", "failed", "errors", "skipped", "xfailed", "xpassed")
     )
 
 
 def render(data: dict) -> str:
-    ui, api, sql = data["ui"], data["api"], data["sql"]
-    mobile, load, a11y, bugs = data["mobile"], data["load"], data["a11y"], data["bugs"]
-
+    ui, api, sql, mobile = (data[key] for key in ("ui", "api", "sql", "mobile"))
+    load, a11y, bugs = (data[key] for key in ("load", "a11y", "bugs"))
+    total_api = api["assertions"]
+    failed_api = api["failed"]
+    api_pass_pct = (
+        pct(total_api - failed_api, total_api)
+        if total_api is not None and failed_api is not None
+        else "Unavailable"
+    )
+    ui_total = (
+        sum(
+            ui[key]
+            for key in ("passed", "failed", "errors", "skipped", "xfailed", "xpassed")
+        )
+        if all(
+            ui[key] is not None
+            for key in ("passed", "failed", "errors", "skipped", "xfailed", "xpassed")
+        )
+        else None
+    )
+    cards = [
+        ("Historical UI", pct(ui["passed"], ui_total), summarize_counts(ui)),
+        (
+            "Historical API",
+            api_pass_pct,
+            f"{show(total_api)} assertions · {show(failed_api)} failed",
+        ),
+        (
+            "SQL expected results",
+            show(sql["queries"]),
+            f"{show(sql['expectation_failures'])} expectation failures",
+        ),
+        ("Historical mobile", show(mobile["passed"]), summarize_counts(mobile)),
+        (
+            "Historical load pilot",
+            show(load["requests"]),
+            f"{show(load['failures'])} failures · p95 {show(load['p95_ms'], 1)} ms",
+        ),
+        (
+            "Historical axe audit",
+            show(a11y["violations"]),
+            f"violations on {show(a11y['pages'])} pages",
+        ),
+    ]
+    card_html = "".join(
+        f'<section class="card"><h2>{html.escape(title)}</h2><strong>{html.escape(value)}</strong>'
+        f"<p>{html.escape(detail)}</p></section>"
+        for title, value, detail in cards
+    )
     shots = "\n".join(
-        f'<figure><img src="../13_Evidence/artifacts/{html.escape(name)}" alt="{html.escape(name)}">'
-        f"<figcaption>{html.escape(name)}</figcaption></figure>"
+        f'<figure><img src="../13_Evidence/artifacts/{html.escape(name, quote=True)}" '
+        f'alt="{html.escape(name, quote=True)}"><figcaption>{html.escape(name)}</figcaption></figure>'
         for name in data["screenshots"]
     )
-
     return f"""<!doctype html>
-<html lang="ru">
-<head>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QA Portfolio — real run dashboard</title>
+<title>QA Portfolio — archived evidence dashboard</title>
 <style>
-  * {{ box-sizing: border-box; }}
-  body {{ margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-         color:#1b2430; background:#f4f6f8; }}
-  header {{ background:#12263a; color:#fff; padding:34px 6vw; }}
-  header h1 {{ margin:0 0 6px; font-size:30px; letter-spacing:-.5px; }}
-  header p {{ margin:0; color:#a9c1d5; }}
-  main {{ max-width:1180px; margin:0 auto; padding:34px 24px 70px; }}
-  h2 {{ font-size:19px; margin:34px 0 16px; color:#12263a; }}
-  .cards {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }}
-  .card {{ background:#fff; border:1px solid #dde3e9; border-radius:10px; padding:18px;
-           box-shadow:0 1px 2px rgba(16,36,56,.05); }}
-  .card-title {{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#6b7c8f; }}
-  .card-value {{ font-size:34px; font-weight:700; margin:8px 0 2px; color:#12263a; }}
-  .card-sub {{ font-size:12px; color:#7c8b9a; }}
-  .panel {{ background:#fff; border:1px solid #dde3e9; border-radius:10px; padding:22px; margin-top:16px; }}
-  .row {{ display:grid; grid-template-columns:190px 1fr 90px; align-items:center; gap:14px; margin:12px 0; }}
-  .label {{ color:#425466; font-size:14px; }}
-  .track {{ background:#e9edf1; height:10px; border-radius:6px; overflow:hidden; }}
-  .fill {{ height:100%; border-radius:6px; }}
-  .value {{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }}
-  table {{ width:100%; border-collapse:collapse; font-size:14px; }}
-  th,td {{ text-align:left; padding:9px 8px; border-bottom:1px solid #e7ebef; }}
-  th {{ color:#6b7c8f; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }}
-  .gallery {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }}
-  figure {{ margin:0; background:#fff; border:1px solid #dde3e9; border-radius:10px; overflow:hidden; }}
-  figure img {{ width:100%; display:block; background:#fff; }}
-  figcaption {{ padding:9px 12px; font-size:12px; color:#5e6f80; word-break:break-all; }}
-  footer {{ text-align:center; color:#8392a1; font-size:12px; padding:30px; }}
-  code {{ background:#eef2f5; padding:2px 5px; border-radius:4px; font-size:12px; }}
+:root{{font:16px/1.5 system-ui;color:#e5e4e8;background:#101116}}
+*{{box-sizing:border-box}} body{{margin:0}}
+header{{padding:2rem max(5vw,1rem);border-bottom:1px solid #3b3b45}}
+header p{{color:#b1b1bd}}
+main{{max-width:1100px;padding:1.5rem;margin:auto}}
+.grid,.gallery{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}}
+.card,figure{{margin:0;border:1px solid #3b3b45;border-radius:10px;background:#1a1a22;padding:1rem}}
+.card h2{{font-size:.9rem;text-transform:uppercase;color:#c392a0;letter-spacing:.04em;margin:0}}
+.card strong{{font-size:2rem;display:block;margin:.4rem 0}}
+.card p,figcaption{{font-size:.9rem;color:#b9b9c2}}
+figure img{{width:100%;display:block;border-radius:5px}}
+a{{color:#e4a3b6}} code{{font-size:.9em}} .note{{border-left:4px solid #b95f76;padding:.8rem;background:#24202a}}
 </style>
-</head>
-<body>
-<header>
-  <h1>QA Portfolio · реальные прогоны</h1>
-  <p>Метрики собраны из логов, а не вбиты вручную · {html.escape(data['generated_at'])}</p>
-</header>
+<header><h1>QA Portfolio / archived evidence</h1>
+<p>Rendered from tracked artifacts at {html.escape(data["generated_at"])} · los33r</p></header>
 <main>
-  <div class="cards">
-    {card('UI автотесты', ui['passed'] + ' passed', ui['duration'] + ' · Playwright')}
-    {card('API assertion', api['assertions'], api['requests'] + ' requests · ' + api['failed'] + ' failed')}
-    {card('SQL запросов', sql['queries'], '0 ошибок · SQLite')}
-    {card('Мобильные', mobile['passed'] + ' passed', mobile['xfailed'] + ' xfailed (BUG-010)')}
-    {card('Нагрузка', load['requests'] + ' req', 'p95 ' + str(load['p95_ms']) + ' мс · 0 отказов')}
-    {card('Accessibility', str(a11y['violations']) + ' violations', str(a11y['pages']) + ' страницы · axe-core')}
-  </div>
-
-  <h2>Детали по прогонам</h2>
-  <div class="panel">
-    {bar('UI: успешные тесты', ui['passed'] + ' / 26', 100)}
-    {bar('API: успешные assertion', api['assertions'] + ' / ' + api['assertions'], 100)}
-    {bar('Мобильные: passed', mobile['passed'] + ' / ' + str(int(mobile['passed']) + int(mobile['xfailed'])), int(int(mobile['passed']) / max(1, int(mobile['passed']) + int(mobile['xfailed'])) * 100), '#3f7cac')}
-    {bar('Мобильные: xfail (известный баг)', mobile['xfailed'], 100, '#d08a2e')}
-    {bar('Нагрузка: отказы', load['failures'] + ' / ' + load['requests'], 2, '#c0392b')}
-  </div>
-
-  <h2>Дефекты</h2>
-  <div class="panel">
-    <table>
-      <tr><th>Статус</th><th>Количество</th><th>Комментарий</th></tr>
-      <tr><td>Open</td><td>{bugs['open']}</td><td>в том числе 1 Major (BUG-006)</td></tr>
-      <tr><td>Closed — Not a Bug</td><td>{bugs['closed_not_bug']}</td><td>гипотезы опровергнуты инструментами</td></tr>
-    </table>
-  </div>
-
-  <h2>Скриншоты-доказательства (1920×1080 / 390×844)</h2>
-  <div class="gallery">{shots}</div>
-
-  <h2>Источники данных</h2>
-  <div class="panel">
-    <table>
-      <tr><th>Метрика</th><th>Файл</th></tr>
-      <tr><td>UI</td><td><code>05_Automation/artifacts/pytest-run.log</code></td></tr>
-      <tr><td>API</td><td><code>03_API_Testing/artifacts/newman-run.log</code></td></tr>
-      <tr><td>SQL</td><td><code>04_SQL/artifacts/query-results.log</code></td></tr>
-      <tr><td>Нагрузка</td><td><code>07_Performance_Testing/artifacts/locust-results_stats.csv</code></td></tr>
-      <tr><td>Accessibility</td><td><code>11_Accessibility/artifacts/axe-results.json</code></td></tr>
-      <tr><td>Мобильные</td><td><code>12_Mobile_Testing/artifacts/mobile-run.log</code></td></tr>
-      <tr><td>Скриншоты</td><td><code>13_Evidence/artifacts/</code></td></tr>
-    </table>
-  </div>
-</main>
-<footer>Сгенерировано <code>Reports/generate_dashboard.py</code> из реальных логов</footer>
-</body>
-</html>
+<p class="note">This is not a live CI dashboard. Historic demo runs describe their original environment and scope.
+Missing or unparsable metrics appear as Unavailable, not zero or 100%.
+For current results use <a href="https://github.com/l0s33r/QA-Portfolio/actions/workflows/quality-lab.yml">Deterministic Quality Gate</a>.</p>
+<div class="grid">{card_html}</div>
+<h2>Historical defect triage</h2>
+<p>Open findings: {show(bugs["open"])} · Closed as Not a Bug: {show(bugs["closed_not_bug"])}</p>
+<h2>Captured demo screenshots</h2><div class="gallery">{shots}</div>
+<h2>Provenance</h2>
+<ul>
+<li><code>05_Automation/artifacts/pytest-run.log</code></li>
+<li><code>03_API_Testing/artifacts/newman-run.log</code> (previous CRUD exercise, not current read-only collection)</li>
+<li><code>04_SQL/artifacts/query-results.log</code></li>
+<li><code>12_Mobile_Testing/artifacts/mobile-run.log</code></li>
+<li><code>07_Performance_Testing/artifacts/locust-results_stats.csv</code></li>
+<li><code>11_Accessibility/artifacts/axe-results.json</code></li>
+<li><code>02_Bug_Reports/Bug_Reports.md</code> and <code>13_Evidence/artifacts/</code></li>
+</ul>
+</main></html>
 """
 
 
 def main() -> None:
     data = collect()
     (ROOT / "Reports" / "dashboard-data.json").write_text(
-        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     (ROOT / "Reports" / "dashboard.html").write_text(render(data), encoding="utf-8")
-    print("dashboard.html + dashboard-data.json обновлены")
+    print("Updated historical evidence snapshot from tracked artifacts.")
 
 
 if __name__ == "__main__":

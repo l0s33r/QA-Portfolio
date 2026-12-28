@@ -1,11 +1,4 @@
-"""Небольшой accessibility-аудит через axe-core в Playwright.
-
-Скрипт открывает страницы демо-приложения, внедряет axe-core с CDN и
-сохраняет реальные нарушения WCAG 2.1 A/AA в artifacts/axe-results.json.
-
-Запуск:
-    python axe_check.py
-"""
+"""Focused axe-core A/AA audit of historical demo pages."""
 
 import json
 import os
@@ -72,7 +65,7 @@ def main() -> None:
         )
         for violation in report["violations"]:
             print(
-                f"  [{violation['impact']}] {violation['id']}: {violation['help']} ({violation['nodes_count']} узлов)"
+                f"  [{violation['impact']}] {violation['id']}: {violation['help']} ({violation['nodes_count']} nodes)"
             )
 
 

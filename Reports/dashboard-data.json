@@ -1,28 +1,41 @@
 {
-  "generated_at": "2026-11-30",
+  "generated_at": "2026-12-28T20:35:12+00:00",
+  "scope": "tracked practice evidence; not live CI status",
   "ui": {
-    "passed": "26",
-    "duration": "22.50s"
+    "passed": 26,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "duration_s": 22.5
   },
   "api": {
-    "requests": "15",
-    "assertions": "32",
-    "failed": "0",
-    "avg_ms": "206"
+    "requests": 15,
+    "request_failures": 0,
+    "assertions": 32,
+    "failed": 0,
+    "avg_ms": 206
   },
   "sql": {
-    "queries": "26"
+    "queries": 26,
+    "expectation_failures": 0
   },
   "mobile": {
-    "passed": "20",
-    "xfailed": "12"
+    "passed": 20,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xfailed": 12,
+    "xpassed": 0,
+    "duration_s": 29.37
   },
   "load": {
-    "requests": "123",
-    "failures": "0",
-    "avg_ms": "275.63286178893924",
-    "p95_ms": "500",
-    "rps": "4.23"
+    "requests": 123,
+    "failures": 0,
+    "avg_ms": 275.63286178893924,
+    "p95_ms": 500.0,
+    "rps": 4.2271771760022405
   },
   "a11y": {
     "violations": 0,

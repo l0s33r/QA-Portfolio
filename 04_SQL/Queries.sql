@@ -1,38 +1,23 @@
--- =============================================================================
--- SQL-запросы для тестирования данных (QA / Data Validation)
--- БД: см. schema.sql. Синтаксис: MySQL 8 / MariaDB 10.
---
--- Каждый запрос содержит комментарий «Цель» — какую проверку QA он выполняет.
--- =============================================================================
+-- Shop QA SQL collection (MySQL 8 / MariaDB; portable subset exercised in SQLite).
+-- See Expected_Results.json for independent fixture expectations.
 
--- -----------------------------------------------------------------------------
--- 1. БАЗОВЫЕ ВЫБОРКИ
--- -----------------------------------------------------------------------------
-
--- 1.1. Цель: проверить, что в каталоге отображаются только активные товары.
+-- 1.1. Active catalog: only products marked active.
 SELECT id, sku, name, price, stock_qty
 FROM products
 WHERE is_active = 1
 ORDER BY name;
 
--- 1.2. Цель: проверить, что цена не может быть отрицательной (уровень БД).
--- Ожидается: 0 строк. Если строки есть — нарушение CHECK-ограничения.
+-- 1.2. Negative-price invariant: no rows expected.
 SELECT id, name, price
 FROM products
 WHERE price < 0;
 
--- 1.3. Цель: найти товары с нулевым остатком, но активные (потенциальный баг витрины).
--- Ожидается: товар SKU-003 (Anomaly #4 из schema.sql).
+-- 1.3. Active products with zero stock: fixture SKU-003.
 SELECT id, sku, name, stock_qty, is_active
 FROM products
 WHERE stock_qty = 0 AND is_active = 1;
 
--- -----------------------------------------------------------------------------
--- 2. СОЕДИНЕНИЯ (JOIN)
--- -----------------------------------------------------------------------------
-
--- 2.1. Цель: сверить заказы с покупателями и статусами оплат.
--- INNER JOIN для покупателей + LEFT JOIN для платежей: важно видеть заказы без оплаты.
+-- 2.1. Join customer and payment state; retain orders without payments.
 SELECT
     o.id            AS order_id,
     c.full_name     AS customer,
@@ -46,8 +31,7 @@ JOIN customers c ON c.id = o.customer_id
 LEFT JOIN payments p ON p.order_id = o.id
 ORDER BY o.id;
 
--- 2.2. Цель: получить развёрнутую информацию о позициях заказа (проверка витрины заказа).
--- Три таблицы: orders → order_items → products.
+-- 2.2. Join orders, order lines, products and categories.
 SELECT
     o.id            AS order_id,
     o.status,
@@ -63,9 +47,7 @@ JOIN products pr    ON pr.id = oi.product_id
 JOIN categories cat ON cat.id = pr.category_id
 ORDER BY o.id, pr.name;
 
--- 2.3. Цель: найти заказы, для которых нет платежа (LEFT JOIN + IS NULL).
--- Исключаем статус 'new' — для него оплата ещё не ожидается.
--- Ожидается: заказ №10 (Anomaly #3 из schema.sql).
+-- 2.3. Orders requiring payment but missing a payment record: fixture order 10.
 SELECT o.id, o.status, o.total_amount, o.created_at
 FROM orders o
 LEFT JOIN payments p ON p.order_id = o.id
@@ -73,12 +55,7 @@ WHERE p.id IS NULL
   AND o.status NOT IN ('new', 'cancelled')
 ORDER BY o.id;
 
--- -----------------------------------------------------------------------------
--- 3. АГРЕГАЦИЯ (GROUP BY / HAVING)
--- -----------------------------------------------------------------------------
-
--- 3.1. Цель: проверить выручку по категориям и отсечь мелкие категории.
--- HAVING фильтрует уже после агрегации (в отличие от WHERE).
+-- 3.1. Revenue by category; HAVING applies after aggregation.
 SELECT
     cat.name                          AS category,
     COUNT(DISTINCT o.id)              AS orders_count,
@@ -93,8 +70,7 @@ GROUP BY cat.id, cat.name
 HAVING SUM(oi.qty * oi.unit_price) > 50
 ORDER BY revenue DESC;
 
--- 3.2. Цель: проверить среднюю оценку товаров и вывести только «проблемные» ( < 3 ).
--- Ожидается: товары с id 3 (оценка 1) и 4 (оценка 2).
+-- 3.2. Products with average rating below three: fixture products 3 and 4.
 SELECT
     pr.name,
     ROUND(AVG(r.rating), 2) AS avg_rating,
@@ -105,8 +81,7 @@ GROUP BY pr.id, pr.name
 HAVING AVG(r.rating) < 3
 ORDER BY avg_rating;
 
--- 3.3. Цель: проверить, что сумма платежа по заказу совпадает с суммой заказа.
--- Группируем платежи, сравниваем с total_amount через HAVING.
+-- 3.3. Payment sum differs from recorded order amount.
 SELECT
     o.id,
     o.total_amount,
@@ -116,24 +91,20 @@ JOIN payments p ON p.order_id = o.id
 GROUP BY o.id, o.total_amount
 HAVING ABS(SUM(p.amount) - o.total_amount) > 0.01;
 
--- -----------------------------------------------------------------------------
--- 4. ПОДЗАПРОСЫ
--- -----------------------------------------------------------------------------
-
--- 4.1. Цель: найти товары, которые ни разу не продавались (NOT IN).
+-- 4.1. Products never sold.
 SELECT id, sku, name, stock_qty
 FROM products
 WHERE id NOT IN (SELECT DISTINCT product_id FROM order_items)
 ORDER BY name;
 
--- 4.2. Цель: найти покупателей, у которых есть отменённые заказы (IN).
+-- 4.2. Customers with cancelled orders.
 SELECT id, full_name, email
 FROM customers
 WHERE id IN (
     SELECT customer_id FROM orders WHERE status = 'cancelled'
 );
 
--- 4.3. Цель: correlated subquery — для каждого заказа посчитать долю от общей выручки.
+-- 4.3. Share of total order amount for each paid order.
 SELECT
     o.id,
     o.total_amount,
@@ -145,19 +116,14 @@ FROM orders o
 WHERE o.status = 'paid'
 ORDER BY share_pct DESC;
 
--- 4.4. Цель: проверить, что у каждого заказа есть позиции (NOT EXISTS).
--- Ожидается: 0 строк. Если заказ без позиций — баг создания заказа.
+-- 4.4. Orders with no items: fixture draft order 8; clarify whether drafts may be empty.
 SELECT o.id, o.status, o.total_amount
 FROM orders o
 WHERE NOT EXISTS (
     SELECT 1 FROM order_items oi WHERE oi.order_id = o.id
 );
 
--- -----------------------------------------------------------------------------
--- 5. ОКОННЫЕ ФУНКЦИИ
--- -----------------------------------------------------------------------------
-
--- 5.1. Цель: получить последний заказ каждого покупателя (ROW_NUMBER).
+-- 5.1. Latest order by customer using ROW_NUMBER.
 SELECT *
 FROM (
     SELECT
@@ -175,7 +141,7 @@ FROM (
 WHERE t.rn = 1
 ORDER BY t.full_name;
 
--- 5.2. Цель: ранжировать товары по выручке (RANK) и сравнить с объёмом продаж (DENSE_RANK).
+-- 5.2. Revenue ranks and tie behavior using RANK and DENSE_RANK.
 SELECT
     pr.name,
     SUM(oi.qty * oi.unit_price) AS revenue,
@@ -185,7 +151,7 @@ FROM order_items oi
 JOIN products pr ON pr.id = oi.product_id
 GROUP BY pr.id, pr.name;
 
--- 5.3. Цель: нарастающий итог по выручке (running total) — проверка отчётности.
+-- 5.3. Running revenue sum for paid/shipped orders.
 SELECT
     DATE(created_at) AS order_date,
     total_amount,
@@ -197,11 +163,7 @@ FROM orders
 WHERE status IN ('paid', 'shipped')
 ORDER BY created_at;
 
--- -----------------------------------------------------------------------------
--- 6. CTE (ОБЩИЕ ТАБЛИЧНЫЕ ВЫРАЖЕНИЯ)
--- -----------------------------------------------------------------------------
-
--- 6.1. Цель: проанализировать покупателей с повторными заказами и средним чеком.
+-- 6.1. Repeat-customer order count, average value and latest order.
 WITH customer_orders AS (
     SELECT
         customer_id,
@@ -222,9 +184,9 @@ JOIN customers c ON c.id = co.customer_id
 WHERE co.orders_count >= 2
 ORDER BY co.orders_count DESC, co.avg_amount DESC;
 
--- 6.2. Цель: найти «подозрительные» заказы сразу по нескольким правилам (CTE + UNION).
+-- 6.2. Combine multiple anomaly rules without hard-coded order IDs.
 WITH anomalies AS (
-    SELECT o.id, 'Сумма не совпадает с позициями' AS issue
+    SELECT o.id, 'Order total mismatch' AS issue
     FROM orders o
     JOIN (
         SELECT order_id, SUM(qty * unit_price) AS items_sum
@@ -234,14 +196,14 @@ WITH anomalies AS (
 
     UNION ALL
 
-    SELECT o.id, 'Отменён, но оплачен'
+    SELECT o.id, 'Cancelled but paid'
     FROM orders o
     JOIN payments p ON p.order_id = o.id
     WHERE o.status = 'cancelled' AND p.status = 'success'
 
     UNION ALL
 
-    SELECT o.id, 'Оплачен, но без платежа'
+    SELECT o.id, 'Paid without payment'
     FROM orders o
     LEFT JOIN payments p ON p.order_id = o.id
     WHERE p.id IS NULL AND o.status IN ('paid', 'shipped')
@@ -251,12 +213,7 @@ FROM anomalies a
 JOIN orders o ON o.id = a.id
 ORDER BY a.id;
 
--- -----------------------------------------------------------------------------
--- 7. ПРОВЕРКИ ЦЕЛОСТНОСТИ ДАННЫХ (DATA QA)
--- -----------------------------------------------------------------------------
-
--- 7.1. Цель: найти заказы, где total_amount ≠ сумме позиций.
--- Ожидается: заказ №4 (100.00 против 15.99) — Anomaly #1.
+-- 7.1. Detect order total mismatch: fixture order 4 (100.00 vs 15.99).
 SELECT
     o.id,
     o.total_amount,
@@ -267,7 +224,7 @@ JOIN order_items oi ON oi.order_id = o.id
 GROUP BY o.id, o.total_amount
 HAVING ABS(diff) > 0.01;
 
--- 7.2. Цель: найти отменённые заказы с успешной оплатой ( Anomaly #2 — заказ №5).
+-- 7.2. Detect cancelled orders with successful payment: fixture order 5.
 SELECT
     o.id,
     o.status       AS order_status,
@@ -278,8 +235,7 @@ JOIN payments p ON p.order_id = o.id
 WHERE o.status = 'cancelled'
   AND p.status = 'success';
 
--- 7.3. Цель: проверить, что в позициях заказа цена совпадает с текущей ценой товара.
--- Расхождения допустимы, если цена менялась, — но их нужно видеть.
+-- 7.3. Compare historical line price with current catalog; difference may be valid.
 SELECT
     oi.order_id,
     pr.name,
@@ -289,7 +245,7 @@ FROM order_items oi
 JOIN products pr ON pr.id = oi.product_id
 WHERE oi.unit_price <> pr.price;
 
--- 7.4. Цель: найти дубли в отзывах (один покупатель — несколько отзывов на товар).
+-- 7.4. Detect duplicate customer reviews on a product.
 SELECT
     product_id,
     customer_id,
@@ -298,20 +254,18 @@ FROM reviews
 GROUP BY product_id, customer_id
 HAVING COUNT(*) > 1;
 
--- 7.5. Цель: проверить наличие обязательных полей (NULL-проверка).
+-- 7.5. Find missing contact values; phone is optional, so treat as diagnostic.
 SELECT id, email, full_name, phone
 FROM customers
 WHERE phone IS NULL OR email IS NULL OR full_name IS NULL;
 
--- 7.6. Цель: проверить, что заблокированные пользователи не делали заказы.
+-- 7.6. Check for orders belonging to blocked customers.
 SELECT o.id, c.full_name, c.is_blocked, o.status
 FROM orders o
 JOIN customers c ON c.id = o.customer_id
 WHERE c.is_blocked = 1;
 
--- 7.7. Цель: проверить даты — checkout должен быть позже checkin.
--- Шаблон для таблицы бронирований (демонстрация на встроенных тестовых датах;
--- в реальной БД подставить имена полей своей таблицы).
+-- 7.7. Demonstrate invalid date interval check on inline test data; not a real booking table.
 SELECT
     id,
     checkin_date,
@@ -322,18 +276,7 @@ FROM (
 ) AS demo_booking
 WHERE checkout_date <= checkin_date;
 
--- -----------------------------------------------------------------------------
--- 8. ПРОИЗВОДИТЕЛЬНОСТЬ И ПЛАНЫ ЗАПРОСОВ
--- -----------------------------------------------------------------------------
-
--- 8.1. Цель: посмотреть план выполнения и убедиться в использовании индекса.
--- EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
--- Ожидается: type = ref, key = idx_orders_customer.
-
--- 8.2. Цель: оценить селективность индекса (cardinality).
--- SHOW INDEX FROM orders;
-
--- 8.3. Итоговая проверка: сводка по всем заказам (контрольная выборка).
+-- 8.3. Aggregate order status counts and amounts.
 SELECT
     status,
     COUNT(*)        AS orders_count,
@@ -343,3 +286,7 @@ SELECT
 FROM orders
 GROUP BY status
 ORDER BY orders_count DESC;
+
+-- Query-plan exploration (run on a dedicated MySQL database, not part of the SQLite oracle):
+-- EXPLAIN SELECT * FROM orders WHERE customer_id = 1;
+-- SHOW INDEX FROM orders;

@@ -1,21 +1,13 @@
-"""Съёмка настоящих скриншотов-доказательств.
-
-Все desktop-скриншоты — 1920×1080, mobile — 390×844 (реальный device viewport).
-Скрипт не рисует «красивые» картинки: он открывает демо-приложение, выполняет
-действия и сохраняет то, что реально произошло. Для BUG-010 поверх скриншота
-добавляется тонкая рамка по фактическим координатам элемента из DOM.
-
-Запуск:
-    python capture_evidence.py
-"""
+"""Capture observed browser states; the marker overlay uses actual DOM coordinates."""
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright, ViewportSize
 
-BASE = "https://www.saucedemo.com"
+BASE = os.getenv("SAUCE_BASE_URL", "https://www.saucedemo.com")
 ARTIFACTS = Path(__file__).parent / "artifacts"
 DESKTOP: ViewportSize = {"width": 1920, "height": 1080}
 MOBILE: ViewportSize = {"width": 390, "height": 844}
@@ -23,8 +15,12 @@ MOBILE: ViewportSize = {"width": 390, "height": 844}
 
 def login(page) -> None:
     page.goto(BASE)
-    page.locator('[data-test="username"]').fill("standard_user")
-    page.locator('[data-test="password"]').fill("secret_sauce")
+    page.locator('[data-test="username"]').fill(
+        os.getenv("SAUCE_STANDARD_USER", "standard_user")
+    )
+    page.locator('[data-test="password"]').fill(
+        os.getenv("SAUCE_PASSWORD", "secret_sauce")
+    )
     page.locator('[data-test="login-button"]').click()
     expect(page.locator(".inventory_item").first).to_be_visible()
 
@@ -50,7 +46,6 @@ def main() -> None:
 
         page.locator('[data-test="login-button"]').click()
         expect(page.locator('[data-test="error"]')).to_be_visible()
-        page.wait_for_timeout(300)
         shoot(page, "02_login_validation_1920x1080.png")
 
         login(page)
@@ -83,7 +78,7 @@ def main() -> None:
         expect(page.locator(".complete-header")).to_be_visible()
         shoot(page, "06_order_complete_1920x1080.png")
 
-        # BUG-006: реально принимаем буквы в postal code
+        # BUG-006: verify the form accepts alphabetic postal codes
         login(page)
         page.locator(".inventory_item").first.get_by_role(
             "button", name="Add to cart"

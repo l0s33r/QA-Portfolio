@@ -1,3 +1,5 @@
+> **Archived practice test design.** These are scenarios from the original demo exercise. The current shared public API collection is read-only; perform all mutation cases only on a disposable instance. The independent [Quality Lab](../14_Quality_Lab) runs authenticated write cases in CI.
+
 # API Test Cases (Restful-Booker)
 
 > Test target: [Restful-Booker API](https://restful-booker.herokuapp.com)

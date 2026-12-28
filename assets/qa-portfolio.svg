@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 218" role="img" aria-labelledby="title desc">
+  <title id="title">los33r — QA Portfolio</title>
+  <desc id="desc">ASCII-style verification pipeline on a graphite background, with burgundy accents.</desc>
+  <rect x="1" y="1" width="918" height="216" rx="12" fill="#101116" stroke="#43434e"/>
+  <path d="M28 43H892M28 179H892" stroke="#34343e"/>
+  <g font-family="monospace" font-size="12" fill="#aaa9b4" letter-spacing="1">
+    <text x="28" y="28">[ PORTFOLIO / 14 ]</text>
+    <text x="892" y="28" text-anchor="end">TEST DESIGN · AUTOMATION · EVIDENCE</text>
+    <text x="28" y="199">los33r</text>
+    <text x="892" y="199" text-anchor="end">TRACE / VERIFY / DECIDE</text>
+  </g>
+  <g font-family="monospace" font-size="15" xml:space="preserve">
+    <text x="38" y="72" fill="#a8a7b1">+----------+   +----------+</text>
+    <text x="38" y="91" fill="#d5d4d9">| CONTRACT |--&gt;| HTTP/API |</text>
+    <text x="38" y="110" fill="#a8a7b1">+----------+   +-----+----+</text>
+    <text x="38" y="129" fill="#b85369">                     |</text>
+    <text x="38" y="148" fill="#d5d4d9">  [ UI ] &lt;-----+-----+----&gt; [ DB ]</text>
+    <text x="38" y="167" fill="#b85369">               +--------&gt; [ JUNIT ]</text>
+  </g>
+  <path d="M414 61V163" stroke="#3b3c48"/>
+  <text x="447" y="99" font-family="monospace" font-weight="bold" font-size="34" fill="#f0edf2">QA PORTFOLIO</text>
+  <text x="449" y="128" font-family="monospace" font-size="15" fill="#aeafba">quality is a verifiable signal.</text>
+  <text x="449" y="151" font-family="monospace" font-size="13" fill="#c46b7d">RISK-BASED / CROSS-LAYER</text>
+</svg>

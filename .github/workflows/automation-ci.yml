@@ -1,40 +1,22 @@
-name: QA Checks
+name: Public Demo Checks
 
 on:
   schedule:
     - cron: '0 6 * * 1'  # weekly freshness rerun (Mondays 06:00 UTC)
-  push:
-    paths:
-      - '03_API_Testing/**'
-      - '04_SQL/**'
-      - '05_Automation/**'
-      - '10_Test_Data/**'
-      - '11_Accessibility/**'
-      - '12_Mobile_Testing/**'
-      - 'Reports/**'
-      - 'tests/**'
-      - '.github/workflows/automation-ci.yml'
-  pull_request:
-    paths:
-      - '03_API_Testing/**'
-      - '04_SQL/**'
-      - '05_Automation/**'
-      - '10_Test_Data/**'
-      - '11_Accessibility/**'
-      - '12_Mobile_Testing/**'
-      - 'Reports/**'
-      - 'tests/**'
-      - '.github/workflows/automation-ci.yml'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   ui-tests:
-    name: UI tests (Pytest + Playwright)
+    name: Public UI tests (Pytest + Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -52,8 +34,6 @@ jobs:
       - name: Run tests
         working-directory: 05_Automation
         run: pytest --junitxml=test-results/results.xml
-      - name: Run helper script tests
-        run: python -m pytest tests/
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,8 +43,9 @@ jobs:
           if-no-files-found: ignore
 
   api-tests:
-    name: API tests (Newman)
+    name: Public read-only API smoke (Newman)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -78,7 +59,7 @@ jobs:
           path: ~/.npm
           key: v1-npm-${{ runner.os }}
       - name: Install Newman
-        run: npm install -g newman
+        run: npm install -g newman@6
       - name: Run collection
         working-directory: 03_API_Testing
         run: newman run Demo_API.postman_collection.json -e Demo_API.postman_environment.json --reporters cli,junit --reporter-junit-export newman-results.xml
@@ -90,33 +71,10 @@ jobs:
           path: 03_API_Testing/newman-results.xml
           if-no-files-found: ignore
 
-  sql-checks:
-    name: Data checks (SQLite)
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Run queries
-        working-directory: 04_SQL
-        run: |
-          mkdir -p artifacts
-          python run_checks.py > artifacts/query-results.log
-      - name: Fail if any SQL query errored
-        working-directory: 04_SQL
-        run: |
-          if grep -q "ERROR:" artifacts/query-results.log; then
-            echo "::error::SQL query checks reported errors"
-            cat artifacts/query-results.log
-            exit 1
-          fi
-
   accessibility:
     name: Accessibility (axe-core)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -145,6 +103,7 @@ jobs:
   mobile-tests:
     name: Mobile tests (device emulation)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:

@@ -8,3 +8,7 @@ updates:
     directory: "/05_Automation"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/14_Quality_Lab"
+    schedule:
+      interval: "weekly"

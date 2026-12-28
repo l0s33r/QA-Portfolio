@@ -1,0 +1,180 @@
+{
+  "version": "1.0",
+  "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "operations": {
+    "listProducts": {
+      "method": "GET",
+      "path": "/api/products",
+      "responses": {
+        "200": "products",
+        "503": "error"
+      }
+    },
+    "createOrder": {
+      "method": "POST",
+      "path": "/api/orders",
+      "responses": {
+        "200": "order",
+        "201": "order",
+        "400": "error",
+        "401": "error",
+        "404": "error",
+        "409": "error",
+        "413": "error",
+        "415": "error",
+        "422": "error",
+        "503": "error"
+      },
+      "request": "orderRequest"
+    },
+    "getOrder": {
+      "method": "GET",
+      "path": "/api/orders/{id}",
+      "responses": {
+        "200": "order",
+        "401": "error",
+        "404": "error",
+        "503": "error"
+      }
+    },
+    "cancelOrder": {
+      "method": "POST",
+      "path": "/api/orders/{id}/cancel",
+      "responses": {
+        "200": "order",
+        "401": "error",
+        "404": "error",
+        "503": "error"
+      }
+    }
+  },
+  "schemas": {
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sku",
+        "quantity",
+        "unit_price_cents",
+        "total_cents",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "unit_price_cents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_cents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "reserved",
+            "cancelled"
+          ]
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "message",
+        "request_id"
+      ],
+      "properties": {
+        "error": {
+          "type": "string",
+          "pattern": "^[a-z_]+$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    },
+    "products": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "products"
+      ],
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sku",
+              "name",
+              "price_cents",
+              "stock"
+            ],
+            "properties": {
+              "sku": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "price_cents": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "stock": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "orderRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sku",
+        "quantity"
+      ],
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    }
+  }
+}

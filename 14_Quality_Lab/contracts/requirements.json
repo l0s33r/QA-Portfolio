@@ -1,0 +1,68 @@
+[
+  {
+    "id": "CAT-01",
+    "priority": "P1",
+    "title": "Catalog contract and integer pricing",
+    "risk": "Product data or displayed stock lies."
+  },
+  {
+    "id": "ORD-01",
+    "priority": "P0",
+    "title": "Reservation uses current inventory and immutable unit price",
+    "risk": "Incorrect totals or invalid orders."
+  },
+  {
+    "id": "VAL-01",
+    "priority": "P0",
+    "title": "Strict validation and rejection without side effects",
+    "risk": "Invalid input changes stock or creates orders."
+  },
+  {
+    "id": "AUT-01",
+    "priority": "P0",
+    "title": "Authentication and object ownership isolation",
+    "risk": "One customer can view/cancel another customer's order."
+  },
+  {
+    "id": "IDE-01",
+    "priority": "P0",
+    "title": "Retry is idempotent and conflicts do not mutate data",
+    "risk": "Double reservation after lost response/retry."
+  },
+  {
+    "id": "CON-01",
+    "priority": "P0",
+    "title": "Simultaneous reservations do not oversell",
+    "risk": "Stock becomes negative or orders exceed availability."
+  },
+  {
+    "id": "CAN-01",
+    "priority": "P0",
+    "title": "Cancellation is idempotent and releases stock once",
+    "risk": "Repeated cancellation creates impossible inventory."
+  },
+  {
+    "id": "DB-01",
+    "priority": "P0",
+    "title": "Atomic transaction rollback and durable relational invariants",
+    "risk": "Half-written orders or mismatched stock and order state."
+  },
+  {
+    "id": "UI-01",
+    "priority": "P0",
+    "title": "Browser reservation and cancellation agree with API and database",
+    "risk": "Successful UI lies about business state."
+  },
+  {
+    "id": "UI-02",
+    "priority": "P1",
+    "title": "Stale inventory is handled with actionable visible feedback",
+    "risk": "Race between UI and another buyer yields false confirmation."
+  },
+  {
+    "id": "OBS-01",
+    "priority": "P1",
+    "title": "Request correlation and redacted diagnostic events",
+    "risk": "Failure cannot be diagnosed or logs expose credentials."
+  }
+]

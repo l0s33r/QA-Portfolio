@@ -1,4 +1,6 @@
-"""Тесты оформления заказа."""
+"""Checkout validation, calculation and completion tests."""
+
+from decimal import Decimal
 
 import pytest
 from playwright.sync_api import expect
@@ -10,7 +12,7 @@ from pages.inventory_page import InventoryPage
 
 
 def _prepare_checkout(page, product: str = "Sauce Labs Backpack") -> CheckoutPage:
-    """Добавляет товар и открывает первый шаг оформления."""
+    """Add a product and open the first checkout step."""
     InventoryPage(page).add_to_cart(product)
     CartPage(page).open().start_checkout()
     return CheckoutPage(page)
@@ -18,7 +20,6 @@ def _prepare_checkout(page, product: str = "Sauce Labs Backpack") -> CheckoutPag
 
 @pytest.mark.smoke
 def test_checkout_happy_path(logged_in_page):
-    """Полный путь оформления заказа."""
     checkout = _prepare_checkout(logged_in_page)
     checkout.fill_info("Ivan", "Petrov", "101000")
     expect(logged_in_page.locator(".title")).to_have_text("Checkout: Overview")
@@ -39,7 +40,6 @@ def test_checkout_happy_path(logged_in_page):
     ids=["empty-first-name", "empty-last-name", "empty-postal-code"],
 )
 def test_checkout_required_fields(logged_in_page, first, last, postal, expected_error):
-    """Проверка обязательных полей формы."""
     checkout = _prepare_checkout(logged_in_page)
     checkout.fill_info(first, last, postal)
     checkout.should_show_error(expected_error)
@@ -47,18 +47,16 @@ def test_checkout_required_fields(logged_in_page, first, last, postal, expected_
 
 @pytest.mark.calculation
 def test_total_calculation(logged_in_page):
-    """Проверка расчёта: товар $29.99 + налог 8% = $32.39."""
     checkout = _prepare_checkout(logged_in_page)
     checkout.fill_info("Ivan", "Petrov", "101000")
 
-    assert checkout.money(checkout.item_total_label) == pytest.approx(29.99)
-    assert checkout.money(checkout.tax_label) == pytest.approx(2.40)
-    assert checkout.money(checkout.total_label) == pytest.approx(32.39)
+    assert checkout.money(checkout.item_total_label) == Decimal("29.99")
+    assert checkout.money(checkout.tax_label) == Decimal("2.40")
+    assert checkout.money(checkout.total_label) == Decimal("32.39")
 
 
 @pytest.mark.regression
 def test_cancel_returns_to_cart(logged_in_page):
-    """Отмена оформления возвращает в корзину без потери товаров."""
     checkout = _prepare_checkout(logged_in_page)
     checkout.cancel_button.click()
     expect(logged_in_page.locator(".title")).to_have_text("Your Cart")

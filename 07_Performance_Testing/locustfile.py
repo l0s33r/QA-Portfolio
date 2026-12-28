@@ -1,12 +1,9 @@
-"""Нагрузочный тест Restful-Booker API на Locust.
+"""Locust scenarios for a disposable, self-hosted Restful-Booker instance."""
 
-Запуск:
-    locust -f locustfile.py --host=https://restful-booker.herokuapp.com
-    locust -f locustfile.py --host=https://restful-booker.herokuapp.com \
-        --headless -u 50 -r 5 -t 2m --html report.html
-"""
+from urllib.parse import urlsplit
 
 from locust import HttpUser, between, task
+from locust.exception import StopUser
 
 BOOKING_PAYLOAD = {
     "firstname": "Ivan",
@@ -19,13 +16,19 @@ BOOKING_PAYLOAD = {
 
 
 class BookerUser(HttpUser):
-    """Типичный пользователь API: читает список, открывает карточку, создаёт бронь."""
+    """Typical API client: reads the list, fetches a record and creates a booking."""
 
+    host = "http://127.0.0.1:3001"
     wait_time = between(1, 3)
+
+    def on_start(self):
+        if urlsplit(self.host).hostname not in {"localhost", "127.0.0.1", "::1"}:
+            self.environment.process_exit_code = 2
+            raise StopUser("Load scenarios require a private loopback target.")
 
     @task(3)
     def list_bookings(self):
-        """Чтение списка бронирований — самый частый сценарий (вес 3)."""
+        """Read list (weight 3, most common)."""
         with self.client.get("/booking", catch_response=True) as response:
             if response.status_code != 200:
                 response.failure(f"Expected 200, got {response.status_code}")
@@ -36,7 +39,7 @@ class BookerUser(HttpUser):
 
     @task(2)
     def get_booking_by_id(self):
-        """Получение бронирования по ID."""
+        """Retrieve booking by identifier."""
         with self.client.get("/booking/1", catch_response=True) as response:
             if response.status_code not in (200, 404):
                 response.failure(f"Unexpected status {response.status_code}")
@@ -45,7 +48,7 @@ class BookerUser(HttpUser):
 
     @task(1)
     def create_booking(self):
-        """Создание бронирования с проверкой структуры ответа."""
+        """Create a booking and validate response structure."""
         with self.client.post(
             "/booking", json=BOOKING_PAYLOAD, catch_response=True
         ) as response:
@@ -60,5 +63,5 @@ class BookerUser(HttpUser):
 
     @task(1)
     def health_check(self):
-        """Проверка доступности сервиса."""
+        """Health check."""
         self.client.get("/ping")

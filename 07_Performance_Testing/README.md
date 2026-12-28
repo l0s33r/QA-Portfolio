@@ -15,10 +15,12 @@ pip install locust
 
 ## Execution
 
+Run only against a disposable, self-hosted loopback Restful-Booker instance. The scenario has write requests and rejects non-loopback hosts. Do not load-test public shared services.
+
 ### With the Web Interface
 
 ```bash
-locust -f locustfile.py --host=https://restful-booker.herokuapp.com
+locust -f locustfile.py --host=http://127.0.0.1:3001
 ```
 
 Open http://localhost:8089 and specify the number of users and the spawn rate.
@@ -27,7 +29,7 @@ Open http://localhost:8089 and specify the number of users and the spawn rate.
 
 ```bash
 locust -f locustfile.py \
-  --host=https://restful-booker.herokuapp.com \
+  --host=http://127.0.0.1:3001 \
   --headless \
   --users 50 \
   --spawn-rate 5 \
@@ -45,9 +47,9 @@ locust -f locustfile.py \
 | POST /booking | 1 | Status 200, includes `bookingid` and `booking` |
 | GET /ping | 1 | Service availability |
 
-## Actual Run
+## Archived Practice Run
 
-Headless execution: 10 virtual users (VUs), spawn rate 2 VUs/s, duration 30 s.
+Historical headless execution: 10 virtual users (VUs), spawn rate 2 VUs/s, duration 30 s.
 Log: `artifacts/locust-run.log`; HTML report: `artifacts/locust-report.html`;
 statistics: `artifacts/locust-results_stats.csv`.
 
@@ -61,10 +63,9 @@ statistics: `artifacts/locust-results_stats.csv`.
 
 \* Locust's p95 is approximate (bucket rounding), so it may differ from Max in individual rows.
 
-Throughput: 4.23 req/s. All NFRs from the plan are satisfied: p95 GET /booking = 330 ms (< 1000 ms), p95 POST /booking = 490 ms (< 1500 ms), failure rate 0%.
+Throughput: 4.23 req/s. Pilot observations only; not evidence of production capacity: p95 GET /booking = 330 ms (< 1000 ms), p95 POST /booking = 490 ms (< 1500 ms), failure rate 0%.
 
-> The light load was selected deliberately: this is a public demo server shared by other users.
-> A genuine stress test (50–100 VUs) requires a private API instance.
+> Historical evidence is retained for analysis, not as permission to repeat load on a shared demo. Future runs must target a local, disposable instance. The [Quality Lab](../14_Quality_Lab) also has a small local read-only probe.
 
 ## Demonstrated Skills
 

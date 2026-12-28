@@ -10,7 +10,7 @@
 | **Application Version** | 1.0.0 |
 | **Release Type** | Pre-release regression run |
 | **Testing Period** | 30.11.2026 – 07.12.2026 |
-| **Testing Owner** | QA Engineer (Middle) |
+| **Testing Owner** | Portfolio QA exercise |
 | **Document Status** | Draft → Approved |
 
 ## 2. Test Goals

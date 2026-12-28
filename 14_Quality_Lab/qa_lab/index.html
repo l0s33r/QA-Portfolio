@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory reservation lab</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#202126;background:#f3f4f6}
+body{max-width:42rem;margin:3rem auto;padding:0 1rem}
+main{background:white;border:1px solid #ddd;border-radius:12px;padding:1.5rem}
+label{display:block;font-weight:650;margin-top:1rem}
+input,select,button{box-sizing:border-box;font:inherit;padding:.65rem;border:1px solid #96989e;border-radius:6px}
+input,select{width:100%;margin-bottom:.3rem}
+button{cursor:pointer;background:#24242c;color:white;margin-top:1rem;min-height:44px}
+button:disabled{opacity:.6;cursor:wait}
+aside{margin-top:1.5rem;border-top:1px solid #ddd;padding-top:1rem}
+[role=alert]{font-weight:bold;color:#933346}
+[role=status]{font-weight:bold;color:#235f45}
+</style>
+<main>
+  <h1>Inventory reservation</h1>
+  <p>Disposable test target · synthetic inventory · user Alice</p>
+  <form id="reservation">
+    <label for="sku">Product</label>
+    <select id="sku" name="sku" required></select>
+    <label for="quantity">Quantity</label>
+    <input id="quantity" name="quantity" type="number" min="1" max="5" value="1" required>
+    <button id="reserve" type="submit">Reserve</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <aside id="order" hidden aria-label="Order details">
+    <dl><dt>Order ID</dt><dd id="order-id"></dd>
+      <dt>State</dt><dd id="state"></dd>
+      <dt>Total</dt><dd id="total"></dd></dl>
+    <button id="cancel" type="button">Cancel reservation</button>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const token = "Bearer qa-alice"; // Public identity for the local test fixture.
+let active = null;
+let busy = false;
+function showError(message) {
+  $("error").textContent = message;
+  $("error").hidden = !message;
+}
+function display(order) {
+  active = order;
+  $("order").hidden = false;
+  $("order-id").textContent = order.id;
+  $("state").textContent = order.state;
+  $("total").textContent = "$" + (order.total_cents / 100).toFixed(2);
+  $("cancel").hidden = order.state === "cancelled";
+  $("status").textContent = order.state === "reserved" ? "Reservation confirmed" : "Reservation cancelled";
+}
+async function inventory() {
+  const selected = $("sku").value;
+  const response = await fetch("/api/products");
+  if (!response.ok) throw Error("Inventory unavailable.");
+  const {products} = await response.json();
+  $("sku").replaceChildren(...products.map(({sku,name,stock}) => {
+    const option = document.createElement("option");
+    option.value = sku; option.textContent = name + " (" + stock + " available)";
+    return option;
+  }));
+  if (products.some(product => product.sku === selected)) $("sku").value = selected;
+}
+async function operation(url, payload, key) {
+  if (busy) return;
+  busy = true;
+  $("reserve").disabled = true;
+  $("cancel").disabled = true;
+  showError("");
+  $("status").textContent = "";
+  try {
+    const headers = {"Authorization": token};
+    if (key) {
+      headers["Idempotency-Key"] = key;
+      headers["Content-Type"] = "application/json";
+    }
+    const response = await fetch(url, {
+      method: "POST", headers, body: payload ? JSON.stringify(payload) : undefined
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      showError(result.message);
+    } else {
+      display(result);
+    }
+    await inventory();
+  } catch (error) {
+    showError("Request could not be completed.");
+  } finally {
+    busy = false;
+    $("reserve").disabled = false;
+    $("cancel").disabled = false;
+  }
+}
+$("reservation").addEventListener("submit", event => {
+  event.preventDefault();
+  operation("/api/orders", {sku: $("sku").value, quantity: Number($("quantity").value)}, crypto.randomUUID());
+});
+$("cancel").addEventListener("click", () => {
+  if (active) operation("/api/orders/" + active.id + "/cancel");
+});
+inventory().catch(() => showError("Inventory unavailable."));
+</script>

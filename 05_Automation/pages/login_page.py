@@ -1,4 +1,4 @@
-"""Page Object: страница авторизации."""
+"""Page object: login."""
 
 from playwright.sync_api import Page, expect
 

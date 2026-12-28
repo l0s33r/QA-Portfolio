@@ -1,5 +1,7 @@
 # Mobile Testing
 
+> The 44×44 CSS-pixel target is a usability heuristic / WCAG AAA criterion, not an automated WCAG AA conformance decision. Historical measurements may drift between demo versions.
+
 ## Files
 
 | File | Purpose |

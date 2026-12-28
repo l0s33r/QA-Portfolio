@@ -1,7 +1,7 @@
 # Performance Test Plan
 
 > Basic level: demonstrates an understanding of metrics, workload models, and NFRs.
-> System under test: Restful-Booker API (https://restful-booker.herokuapp.com).
+> System under test: Restful-Booker API (http://127.0.0.1:3001).
 
 ## 1. Goals
 
@@ -58,14 +58,13 @@ Read-to-write ratio ≈ 5:1, typical for product/order detail pages.
 
 | Parameter | Value |
 | :--- | :--- |
-| Host | https://restful-booker.herokuapp.com |
+| Host | http://127.0.0.1:3001 |
 | Tool | Locust 2.x (Python) |
-| Local execution | `locust -f locustfile.py --host=...` |
-| Headless | `locust -f locustfile.py --host=... --headless -u 50 -r 5 -t 5m --html report.html` |
+| Local execution | `locust -f locustfile.py --host=http://127.0.0.1:3001` |
+| Headless | `locust -f locustfile.py --host=http://127.0.0.1:3001 --headless -u 50 -r 5 -t 5m --html report.html` |
 | Agent OS | Windows 11 / Ubuntu 22.04 |
 
-> Caution: the public demo server is a shared resource. Do not run aggressive
-> stress tests (100+ VUs) unnecessarily; use a local API instance for training.
+> All performance runs require a disposable, self-hosted loopback instance. Never load-test a public shared demo.
 
 ## 7. Pass / Fail Criteria
 

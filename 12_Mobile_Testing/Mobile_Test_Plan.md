@@ -1,5 +1,7 @@
 # Mobile Test Plan
 
+> The 44×44 CSS-pixel target is a usability heuristic / WCAG AAA criterion, not an automated WCAG AA conformance decision. Historical measurements may drift between demo versions.
+
 ## 1. Goals
 
 1. Verify the demo application's responsive layout on phones and a tablet.

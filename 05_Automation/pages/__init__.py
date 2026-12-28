@@ -1,1 +1,1 @@
-"""Page Object'ы для автотестов Sauce Demo."""
+"""Page objects for Sauce Demo automation."""

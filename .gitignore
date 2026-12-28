@@ -237,3 +237,7 @@ playwright-report/
 *.tsbuildinfo
 
 .kilo/
+
+# Local Quality Lab runs
+14_Quality_Lab/test-results/
+*.sqlite

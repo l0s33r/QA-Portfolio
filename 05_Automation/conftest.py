@@ -1,4 +1,4 @@
-"""Фикстуры Playwright для всех тестов."""
+"""Session browser and isolated per-test contexts for Playwright."""
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ from pages.login_page import LoginPage
 
 @pytest.fixture(scope="session")
 def browser():
-    """Один браузер на всю сессию тестов (быстрее, чем на каждый тест)."""
+    """Reuse one browser per test session."""
     with sync_playwright() as playwright:
         instance = playwright.chromium.launch(headless=True)
         yield instance
@@ -18,7 +18,7 @@ def browser():
 
 @pytest.fixture
 def page(browser):
-    """Свежий контекст (изолированная сессия) для каждого теста."""
+    """Create a fresh isolated context per test."""
     context = browser.new_context(viewport=VIEWPORT)
     page = context.new_page()
     yield page
@@ -27,12 +27,12 @@ def page(browser):
 
 @pytest.fixture
 def login_page(page):
-    """Страница логина."""
+    """Login page."""
     return LoginPage(page)
 
 
 @pytest.fixture
 def logged_in_page(page):
-    """Страница, на которой уже выполнен вход под standard_user."""
+    """Page authenticated as the standard fixture user."""
     LoginPage(page).open().login(STANDARD_USER, PASSWORD)
     return page

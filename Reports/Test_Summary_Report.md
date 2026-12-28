@@ -1,12 +1,14 @@
 # Test Summary Report
 
+> **Historical practice artifact.** Results describe the original demo exercise; they are not current release evidence. See the [deterministic Quality Lab](../14_Quality_Lab) for current automated checks.
+
 | Parameter | Value |
 | :--- | :--- |
 | **Project** | Sauce Demo (web application) + Restful-Booker API |
 | **Version / Build** | 1.0.0 |
 | **Period** | 30.11.2026 |
 | **Type** | Regression run + automation + API + database + logs |
-| **Role** | QA Engineer (Middle) |
+| **Role** | Portfolio QA exercise |
 | **Verdict** | ✅ **Conditional Go** — no critical defects; 1 Major requires requirements clarification |
 
 ---
@@ -31,9 +33,9 @@ and schedule a fix for mobile touch targets (BUG-010). There are no blocking def
 | Screenshots | `13_Evidence/` | 9 actual screenshots, desktop 1920×1080 + mobile 390×844 |
 | API (Postman/Newman) | `03_API_Testing/` | 15 requests, 32 assertion, 0 failed |
 | SQL | `04_SQL/` | 26 queries executed, 0 errors |
-| UI automation | `05_Automation/` | 26 tests, 26 passed in 21.12 s |
+| UI automation | `05_Automation/` | 26 tests, 26 passed in 22.50 s |
 | Log analysis | `06_Logs_Analysis/` | Incident investigation, 30+ KQL queries |
-| Performance | `07_Performance_Testing/` | 117 requests, 0 failures, p95 500 ms |
+| Performance | `07_Performance_Testing/` | 123 requests, 0 failures, p95 500 ms |
 | Accessibility | `11_Accessibility/` | 0 violations on 2 pages (axe-core) |
 | Mobile tests | `12_Mobile_Testing/` | 20 passed · 12 xfailed (3 known bug tests × 4 profiles) |
 
@@ -64,7 +66,7 @@ and schedule a fix for mobile touch targets (BUG-010). There are no blocking def
 | Criterion | Threshold | Actual | Status |
 | :--- | :--- | :--- | :--- |
 | Critical path | 100% | 100% | ✅ |
-| Test case execution | ≥ 95% | 85.7% | ❌ |
+| Test case execution | ≥ 95% | 92.9% (13/14) | ❌ |
 | Open Critical/High | 0 | 0 | ✅ |
 | Open Major (blocking) | 0 | 0 | ✅ |
 | Open Major (requirements clarification) | ≤ 1 | 1 (BUG-006) | ⚠️ |
@@ -78,7 +80,7 @@ Before release:
 
 1. Clarify postal code format (BUG-006) and maximum login length (TC-05).
 2. Schedule touch-target fixes to 44×44 px (BUG-010). After this, the 12 mobile xfails will produce XPASS and automatically confirm the fix.
-3. Rerun the checklist and test cases to raise execution from 85.7% to ≥ 95%.
+3. Rerun the checklist and test cases to raise execution from 92.9% to ≥ 95%.
 4. When application code changes, rerun `pytest`, Newman, and the mobile tests.
 
 ## 7. Appendices
@@ -88,7 +90,7 @@ Before release:
   `12_Mobile_Testing/artifacts/`.
 - Defect analysis: [`Defect_Analysis.md`](./Defect_Analysis.md).
 - Traceability: [`Traceability_Matrix.md`](./Traceability_Matrix.md).
-- Live dashboard with log-derived metrics: [`dashboard.html`](./dashboard.html) (generator — `generate_dashboard.py`).
+- Archived dashboard with log-derived metrics: [`dashboard.html`](./dashboard.html) (generator — `generate_dashboard.py`).
 - Screenshot evidence: [`../13_Evidence/`](../13_Evidence/).
 
 > Signature: ____________ Date: ____________

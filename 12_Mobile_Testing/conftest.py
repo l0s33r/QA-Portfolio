@@ -1,6 +1,7 @@
-"""Фикстуры для мобильных тестов с эмуляцией устройств."""
+"""Mobile device emulation fixtures with isolated browser contexts."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ def browser():
     params=PHONE_PROFILES, ids=[profile["id"] for profile in PHONE_PROFILES]
 )
 def mobile_page(browser, request):
-    """Свежий мобильный контекст для каждого профиля устройства."""
+    """Fresh mobile context for each profile."""
     profile = request.param
     context = browser.new_context(
         viewport=profile["viewport"],
@@ -39,9 +40,13 @@ def mobile_page(browser, request):
         locale=DATA["locales"][0],
     )
     page = context.new_page()
-    page.goto("https://www.saucedemo.com/")
-    page.locator('[data-test="username"]').fill("standard_user")
-    page.locator('[data-test="password"]').fill("secret_sauce")
+    page.goto(os.getenv("SAUCE_BASE_URL", "https://www.saucedemo.com/"))
+    page.locator('[data-test="username"]').fill(
+        os.getenv("SAUCE_STANDARD_USER", "standard_user")
+    )
+    page.locator('[data-test="password"]').fill(
+        os.getenv("SAUCE_PASSWORD", "secret_sauce")
+    )
     page.locator('[data-test="login-button"]').tap()
     page.locator(".inventory_item").first.wait_for()
     yield page, profile

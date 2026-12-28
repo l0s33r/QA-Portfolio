@@ -1,5 +1,7 @@
 # Defect Analysis
 
+> **Historical practice artifact.** Results describe the original demo exercise; they are not current release evidence. See the [deterministic Quality Lab](../14_Quality_Lab) for current automated checks.
+
 > Source: `02_Bug_Reports/Bug_Reports.md` (10 recorded findings, 30.11.2026).
 
 ## 1. Distribution by Status
@@ -14,7 +16,7 @@
 | Severity | Count | Keys |
 | :--- | :---: | :--- |
 | Critical / Blocker | 0 | — |
-| Major | 5 | BUG-006 is open; BUG-001, 002, 007 were closed as Not a Bug |
+| Major | 4 | BUG-006 is open; BUG-001, 002, 007 were closed as Not a Bug |
 | Minor | 5 | BUG-003, 004, 005, 008, 010 — all open |
 | Trivial | 1 | BUG-009 closed as Not a Bug |
 

@@ -1,4 +1,4 @@
-"""Page Object: страница корзины."""
+"""Page object: shopping cart."""
 
 from playwright.sync_api import Page, expect
 

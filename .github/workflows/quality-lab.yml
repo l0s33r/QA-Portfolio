@@ -1,0 +1,85 @@
+name: Deterministic Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-quality-gate:
+    name: Local API, UI, SQL and release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: 14_Quality_Lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 14_Quality_Lab/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Install official Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Execute independent end-to-end tests
+        run: |
+          python -m pytest tests --artifact-dir=test-results --junitxml=test-results/junit.xml
+      - name: Bounded local performance observation
+        run: python performance_probe.py --requests 100 --workers 8 --output test-results/performance.json
+      - name: Calculate release gate from JUnit
+        if: always()
+        run: |
+          python release_gate.py --junit test-results/junit.xml --probe test-results/performance.json --output test-results
+      - name: Attach release decision to workflow summary
+        if: always()
+        run: |
+          if [ -f test-results/release-gate.md ]; then
+            cat test-results/release-gate.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload evidence, report and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-lab-evidence-${{ github.run_attempt }}
+          path: 14_Quality_Lab/test-results/
+          retention-days: 14
+          if-no-files-found: error
+
+  fixture-data-checks:
+    name: SQL business assertions and portfolio tooling
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test runner
+        run: python -m pip install pytest==8.4.2
+      - name: Test legacy input fixtures and reporting helpers
+        run: |
+          mkdir -p test-results
+          python -m pytest tests/ --junitxml=test-results/tooling-junit.xml
+      - name: Evaluate SQL query results
+        if: always()
+        run: |
+          mkdir -p test-results
+          python 04_SQL/run_checks.py --json > test-results/sql-results.json
+      - name: Upload query and helper evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixture-data-evidence
+          path: test-results/
+          retention-days: 14

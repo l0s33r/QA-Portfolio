@@ -1,4 +1,6 @@
-"""Page Object: оформление заказа (шаги 1 и 2 + подтверждение)."""
+"""Page object: checkout steps and confirmation."""
+
+from decimal import Decimal
 
 from playwright.sync_api import Locator, Page, expect
 
@@ -44,6 +46,6 @@ class CheckoutPage:
         expect(self.error_message).to_contain_text(text)
 
     @staticmethod
-    def money(locator: Locator) -> float:
-        """Достаёт число из текста вида 'Item total: $29.99'."""
-        return float(locator.inner_text().split("$")[-1].replace(",", ""))
+    def money(locator: Locator) -> Decimal:
+        """Parse the amount from text such as 'Item total: $29.99'."""
+        return Decimal(locator.inner_text().split("$")[-1].replace(",", ""))

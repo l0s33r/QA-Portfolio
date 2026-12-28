@@ -7,7 +7,7 @@
 | **System Under Test** | Sauce Demo, https://www.saucedemo.com |
 | **Environment** | Chrome 120, Windows 11, desktop 1440×900 + mobile 390×844 |
 | **Test Data** | `standard_user`, `problem_user`, `performance_glitch_user` |
-| **Tester** | QA Engineer (Middle) |
+| **Tester** | Portfolio QA exercise |
 
 ## Session Goal
 
@@ -23,7 +23,7 @@ Find defects and discrepancies not covered by the checklist or test cases, and r
 ## Out of Scope
 
 - Performance testing (covered in `07_Performance_Testing`).
-- Full WCAG audit (covered in `11_Accessibility`).
+- Full WCAG audit (not covered; focused axe examples in `11_Accessibility`).
 - API (covered in `03_API_Testing`).
 
 ## Heuristics (SFDCPOTI)

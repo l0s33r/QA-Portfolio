@@ -1,1 +1,1 @@
-"""Автотесты (Pytest)."""
+"""Pytest UI automation."""

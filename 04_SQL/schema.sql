@@ -1,9 +1,7 @@
+-- Synthetic shop schema for data QA (MySQL 8 / MariaDB).
+-- Fixtures intentionally include inconsistent totals, cancelled/paid orders, missing payment,
+-- a zero-stock active SKU, empty draft order, optional missing contact and unmoderated reviews.
 -- =============================================================================
--- Схема тестовой БД интернет-магазина
--- Назначение: демонстрация SQL-навыков QA (проверка целостности данных,
--- корректности расчётов, поиск аномалий).
--- СУБД: MySQL 8 / MariaDB 10. Для PostgreSQL: AUTO_INCREMENT -> SERIAL,
---   TINYINT(1) -> BOOLEAN, ENUM -> TYPE + CHECK, BACKTICK -> двойные кавычки.
 -- =============================================================================
 
 DROP TABLE IF EXISTS reviews;
@@ -15,7 +13,6 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS categories;
 
 -- -----------------------------------------------------------------------------
--- Справочник категорий
 -- -----------------------------------------------------------------------------
 CREATE TABLE categories (
     id          INT PRIMARY KEY AUTO_INCREMENT,
@@ -27,7 +24,6 @@ CREATE TABLE categories (
 );
 
 -- -----------------------------------------------------------------------------
--- Товары
 -- -----------------------------------------------------------------------------
 CREATE TABLE products (
     id          INT PRIMARY KEY AUTO_INCREMENT,
@@ -42,7 +38,6 @@ CREATE TABLE products (
 );
 
 -- -----------------------------------------------------------------------------
--- Покупатели
 -- -----------------------------------------------------------------------------
 CREATE TABLE customers (
     id            INT PRIMARY KEY AUTO_INCREMENT,
@@ -54,7 +49,6 @@ CREATE TABLE customers (
 );
 
 -- -----------------------------------------------------------------------------
--- Заказы
 -- -----------------------------------------------------------------------------
 CREATE TABLE orders (
     id           INT PRIMARY KEY AUTO_INCREMENT,
@@ -66,7 +60,6 @@ CREATE TABLE orders (
 );
 
 -- -----------------------------------------------------------------------------
--- Позиции заказа
 -- -----------------------------------------------------------------------------
 CREATE TABLE order_items (
     id         INT PRIMARY KEY AUTO_INCREMENT,
@@ -80,7 +73,6 @@ CREATE TABLE order_items (
 );
 
 -- -----------------------------------------------------------------------------
--- Платежи
 -- -----------------------------------------------------------------------------
 CREATE TABLE payments (
     id       INT PRIMARY KEY AUTO_INCREMENT,
@@ -93,7 +85,6 @@ CREATE TABLE payments (
 );
 
 -- -----------------------------------------------------------------------------
--- Отзывы
 -- -----------------------------------------------------------------------------
 CREATE TABLE reviews (
     id           INT PRIMARY KEY AUTO_INCREMENT,
@@ -108,14 +99,6 @@ CREATE TABLE reviews (
 );
 
 -- =============================================================================
--- ТЕСТОВЫЕ ДАННЫЕ
--- Внимание: данные содержат намеренные аномалии для демонстрации QA-запросов:
---   • заказ №4: total_amount (100.00) ≠ сумме позиций (15.99);
---   • заказ №5: отменён, но платёж success;
---   • заказ №10: статус paid, но платежа нет;
---   • товар №3: stock_qty = 0, но is_active = 1;
---   • отзывы №4 и №6: не промодерированы;
---   • покупатель №5: заблокирован.
 -- =============================================================================
 
 INSERT INTO categories (id, name, parent_id, is_active) VALUES
@@ -181,20 +164,18 @@ INSERT INTO payments (id, order_id, method, amount, status, paid_at) VALUES
     (7,  9, 'card',  19.99, 'refunded', '2026-01-13 14:31:00');
 
 INSERT INTO reviews (id, product_id, customer_id, rating, comment, is_moderated, created_at) VALUES
-    (1, 1, 1, 5, 'Отличный рюкзак',        1, '2026-01-15 10:00:00'),
-    (2, 1, 2, 4, 'Хорошее качество',       1, '2026-01-16 11:00:00'),
-    (3, 2, 3, 3, 'Нормально',              1, '2026-01-17 12:00:00'),
-    (4, 5, 4, 5, 'Очень милый.',           0, '2026-01-18 13:00:00'),
-    (5, 4, 6, 2, 'Размер не подошёл',      1, '2026-01-19 14:00:00'),
-    (6, 3, 7, 1, 'Ужасное качество',       0, '2026-01-20 15:00:00'),
-    (7, 8, 2, 4, 'Светит ярко',            1, '2026-01-21 16:00:00'),
-    (8, 7, 1, 5, 'Работает отлично',       1, '2026-01-22 17:00:00');
+    (1, 1, 1, 5, 'Great backpack',        1, '2026-01-15 10:00:00'),
+    (2, 1, 2, 4, 'Good quality',       1, '2026-01-16 11:00:00'),
+    (3, 2, 3, 3, 'Average',              1, '2026-01-17 12:00:00'),
+    (4, 5, 4, 5, 'Very cute.',           0, '2026-01-18 13:00:00'),
+    (5, 4, 6, 2, 'Wrong size',      1, '2026-01-19 14:00:00'),
+    (6, 3, 7, 1, 'Poor quality',       0, '2026-01-20 15:00:00'),
+    (7, 8, 2, 4, 'Bright light',            1, '2026-01-21 16:00:00'),
+    (8, 7, 1, 5, 'Works well',       1, '2026-01-22 17:00:00');
 
--- Полезные индексы для демонстрации планов запросов
 CREATE INDEX idx_orders_customer ON orders(customer_id);
 CREATE INDEX idx_order_items_order ON order_items(order_id);
 CREATE INDEX idx_payments_order ON payments(order_id);
 CREATE INDEX idx_products_category ON products(category_id);
 
--- Проверка загрузки
-SELECT 'schema.sql: таблицы и данные созданы' AS status;
+SELECT 'schema.sql: tables and fixture data created' AS status;

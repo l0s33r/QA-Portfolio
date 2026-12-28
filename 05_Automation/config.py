@@ -1,8 +1,4 @@
-"""Общие константы для автотестов.
-
-Учётные данные берутся из переменных окружения с valeurs по умолчанию
-для Sauce Demo. Реальные секреты не хранятся в репозитории: см. .env.example.
-"""
+"""Shared automation configuration. Environment variables override public demo fixture defaults."""
 
 import os
 

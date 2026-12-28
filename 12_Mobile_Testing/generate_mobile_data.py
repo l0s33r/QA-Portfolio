@@ -1,12 +1,4 @@
-"""Генератор тестовых данных для мобильного тестирования.
-
-Собирает: профили устройств (вьюпорт, DPR, UA, touch), языковые локали,
-сетевые профили и мобильные телефоны для форм чекаута.
-Только stdlib, фиксированный seed — данные воспроизводимы.
-
-Запуск:
-    python generate_mobile_data.py
-"""
+"""Reproducible synthetic device, locale, network and form test data."""
 
 import json
 import random
@@ -113,11 +105,11 @@ def main() -> None:
     (ARTIFACTS / "mobile-test-data.json").write_text(
         json.dumps(dataset, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"профилей устройств: {len(dataset['profiles'])}")
-    print(f"сетевых профилей: {len(dataset['networks'])}")
-    print(f"локалей: {len(dataset['locales'])}")
+    print(f"device profiles: {len(dataset['profiles'])}")
+    print(f"network profiles: {len(dataset['networks'])}")
+    print(f"locales: {len(dataset['locales'])}")
     print(
-        f"телефонов: {len(dataset['phones'])}, индексов: {len(dataset['postal_codes'])}"
+        f"phone numbers: {len(dataset['phones'])}, postal codes: {len(dataset['postal_codes'])}"
     )
 
 

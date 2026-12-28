@@ -1,0 +1,306 @@
+{
+  "01": {
+    "label": "Active catalog",
+    "count": 9,
+    "first_column": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "02": {
+    "label": "No negative product prices",
+    "count": 0
+  },
+  "03": {
+    "label": "Active product with zero stock",
+    "count": 1,
+    "contains": [
+      [
+        3,
+        "SKU-003",
+        "Sauce Labs Bolt T-Shirt",
+        0,
+        1
+      ]
+    ]
+  },
+  "04": {
+    "label": "Orders with payment state, including missing",
+    "count": 10,
+    "first_column": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "05": {
+    "label": "Order-item detail",
+    "count": 12
+  },
+  "06": {
+    "label": "Completed orders without payments",
+    "count": 1,
+    "contains": [
+      [
+        10,
+        "paid",
+        9.99
+      ]
+    ]
+  },
+  "07": {
+    "label": "Category revenue above 50",
+    "count": 1,
+    "contains": [
+      [
+        "Accessories",
+        5,
+        8,
+        166.92
+      ]
+    ]
+  },
+  "08": {
+    "label": "Low rated products",
+    "count": 2,
+    "contains": [
+      [
+        "Sauce Labs Bolt T-Shirt",
+        1.0,
+        1
+      ],
+      [
+        "Sauce Labs Fleece Jacket",
+        2.0,
+        1
+      ]
+    ]
+  },
+  "09": {
+    "label": "Payment amount discrepancies",
+    "count": 0
+  },
+  "10": {
+    "label": "Products never sold",
+    "count": 1,
+    "contains": [
+      [
+        10,
+        "SKU-010",
+        "Old Product",
+        0
+      ]
+    ]
+  },
+  "11": {
+    "label": "Customers with cancellation",
+    "count": 1,
+    "contains": [
+      [
+        1,
+        "Ivan Petrov"
+      ]
+    ]
+  },
+  "12": {
+    "label": "Paid orders revenue contribution",
+    "count": 5,
+    "first_column": [
+      1,
+      4,
+      6,
+      7,
+      10
+    ],
+    "contains": [
+      [
+        4,
+        100,
+        29.82
+      ]
+    ]
+  },
+  "13": {
+    "label": "Orders with no items (draft order 8)",
+    "count": 1,
+    "contains": [
+      [
+        8,
+        "new",
+        12
+      ]
+    ]
+  },
+  "14": {
+    "label": "Latest order per customer",
+    "count": 6,
+    "first_column": [
+      8,
+      5,
+      4,
+      6,
+      10,
+      9
+    ]
+  },
+  "15": {
+    "label": "Product revenue ranks",
+    "count": 9,
+    "contains": [
+      [
+        "Sauce Labs Bolt T-Shirt",
+        15.99,
+        6,
+        6
+      ],
+      [
+        "Test.allTheThings() T-Shirt",
+        15.99,
+        6,
+        6
+      ],
+      [
+        "Sauce Labs Onesie",
+        7.99,
+        8,
+        7
+      ]
+    ]
+  },
+  "16": {
+    "label": "Running revenue total",
+    "count": 6,
+    "contains": [
+      [
+        "2026-01-14",
+        9.99,
+        275.43
+      ]
+    ]
+  },
+  "17": {
+    "label": "Repeat customers",
+    "count": 4,
+    "first_column": [
+      "Anna Smith",
+      "Ivan Petrov",
+      "Olga Smirnova",
+      "Petr Ivanov"
+    ]
+  },
+  "18": {
+    "label": "Cross-rule anomaly summary",
+    "count": 3,
+    "contains": [
+      [
+        4,
+        "Order total mismatch"
+      ],
+      [
+        5,
+        "Cancelled but paid"
+      ],
+      [
+        10,
+        "Paid without payment"
+      ]
+    ]
+  },
+  "19": {
+    "label": "Order line-total mismatch",
+    "count": 1,
+    "contains": [
+      [
+        4,
+        100,
+        15.99,
+        84.01
+      ]
+    ]
+  },
+  "20": {
+    "label": "Cancelled orders with successful payment",
+    "count": 1,
+    "contains": [
+      [
+        5,
+        "cancelled",
+        "success",
+        19.99
+      ]
+    ]
+  },
+  "21": {
+    "label": "Historical versus current price",
+    "count": 0
+  },
+  "22": {
+    "label": "Duplicate product reviews",
+    "count": 0
+  },
+  "23": {
+    "label": "Missing contact fields (optional phone)",
+    "count": 1,
+    "contains": [
+      [
+        3,
+        "petr@example.com",
+        "Petr Ivanov",
+        null
+      ]
+    ]
+  },
+  "24": {
+    "label": "Orders from blocked customers",
+    "count": 0
+  },
+  "25": {
+    "label": "Invalid booking date template",
+    "count": 0
+  },
+  "26": {
+    "label": "Orders by status",
+    "count": 5,
+    "contains": [
+      [
+        "paid",
+        5,
+        235.45
+      ],
+      [
+        "new",
+        2,
+        19.99
+      ],
+      [
+        "shipped",
+        1,
+        39.98
+      ],
+      [
+        "refunded",
+        1,
+        19.99
+      ],
+      [
+        "cancelled",
+        1,
+        19.99
+      ]
+    ]
+  }
+}

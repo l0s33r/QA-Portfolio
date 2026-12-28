@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+> **Historical practice artifact.** Results describe the original demo exercise; they are not current release evidence. See the [deterministic Quality Lab](../14_Quality_Lab) for current automated checks.
+
 > Connects requirements, manual test cases, defects, automated tests, API tests, and SQL checks.
 > Provides a quick answer to the question: what covers this requirement, and what is wrong with it?
 

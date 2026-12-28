@@ -1,4 +1,4 @@
-"""Page Object: каталог товаров."""
+"""Page object: product catalog."""
 
 from playwright.sync_api import Page, expect
 
@@ -29,7 +29,7 @@ class InventoryPage:
         return self
 
     def item(self, name: str):
-        """Локатор карточки товара по названию."""
+        """Locate a product card by name."""
         return self.items.filter(
             has=self.page.locator(".inventory_item_name", has_text=name)
         )
@@ -48,8 +48,8 @@ class InventoryPage:
 
     def open_product(self, name: str) -> "InventoryPage":
         self.names.filter(has_text=name).first.click()
-        # Клик инициирует SPA-навигацию — ждём смены URL, иначе assertions
-        # выполняются ещё на странице каталога (нестабильность в первом прогоне).
+        # SPA navigation is asynchronous; wait for the URL before
+        # asserting detail content (the first run exposed a timing race).
         self.page.wait_for_url("**/inventory-item.html?id=*")
         return self
 
