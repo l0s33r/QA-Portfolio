@@ -49,7 +49,7 @@ jobs:
           fi
       - name: Upload evidence, report and diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-lab-evidence-${{ github.run_attempt }}
           path: 14_Quality_Lab/test-results/
@@ -78,7 +78,7 @@ jobs:
           python 04_SQL/run_checks.py --json > test-results/sql-results.json
       - name: Upload query and helper evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fixture-data-evidence
           path: test-results/
