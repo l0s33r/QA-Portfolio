@@ -1,104 +1,104 @@
-# План нагрузочного тестирования
+# Performance Test Plan
 
-> Базовый уровень: демонстрация понимания метрик, моделей нагрузки и NFR.
-> Объект: Restful-Booker API (https://restful-booker.herokuapp.com).
+> Basic level: demonstrates an understanding of metrics, workload models, and NFRs.
+> System under test: Restful-Booker API (https://restful-booker.herokuapp.com).
 
-## 1. Цели
+## 1. Goals
 
-1. Оценить поведение API при возрастающей нагрузке.
-2. Проверить соблюдение целевых показателей (NFR) по времени отклика и доле ошибок.
-3. Найти точку, в которой начинается деградация (breathing point / saturation).
-4. Подготовить отчёт с рекомендациями для команды разработки.
+1. Evaluate API behavior as load increases.
+2. Verify that response time and error rate meet target non-functional requirements (NFRs).
+3. Find the point at which degradation begins (breathing point / saturation).
+4. Prepare a report with development team recommendations.
 
-## 2. Нефункциональные требования (NFR)
+## 2. Non-Functional Requirements (NFRs)
 
-| Метрика | Целевое значение |
+| Metric | Target |
 | :--- | :--- |
-| Средний ответ GET /booking | < 500 мс |
-| p95 ответа GET /booking | < 1000 мс |
-| p95 ответа POST /booking | < 1500 мс |
-| Доля ошибок (4xx/5xx, кроме ожидаемых) | < 1% |
-| Доступность (availability) | ≥ 99.5% |
-| Максимальная одновременная нагрузка | 50 виртуальных пользователей (ВП) |
+| Average Response GET /booking | < 500 ms |
+| p95 Response GET /booking | < 1000 ms |
+| p95 Response POST /booking | < 1500 ms |
+| Error Rate (4xx/5xx, excluding expected responses) | < 1% |
+| Availability | ≥ 99.5% |
+| Maximum Concurrent Load | 50 virtual users (VUs) |
 
-## 3. Модель нагрузки
+## 3. Workload Model
 
-| Сценарий | ВП | Шаг наращивания | Длительность | Цель |
+| Scenario | VUs | Ramp Step | Duration | Goal |
 | :--- | :---: | :--- | :--- | :--- |
-| Smoke | 5 | — | 1 мин | Проверка сценариев на минимальной нагрузке |
-| Ramp-up | 5 → 50 | +5 каждые 30 с | 5 мин | Поиск точки деградации |
-| Steady state | 50 | — | 5 мин | Стабильность под постоянной нагрузкой |
-| Stress | 50 → 100 | +10 каждые 30 с | 3 мин | Поведение за пределом SLA |
-| Recovery | 50 → 0 | — | 2 мин | Восстановление после снятия нагрузки |
+| Smoke | 5 | — | 1 min | Verify scenarios under minimal load |
+| Ramp-up | 5 → 50 | +5 every 30 s | 5 min | Find the degradation point |
+| Steady state | 50 | — | 5 min | Stability under constant load |
+| Stress | 50 → 100 | +10 every 30 s | 3 min | Behavior beyond SLA limits |
+| Recovery | 50 → 0 | — | 2 min | Recovery after load removal |
 
-**Think time:** 1–3 секунды между запросами (`between(1, 3)` в Locust).
+**Think time:** 1–3 seconds between requests (`between(1, 3)` in Locust).
 
-## 4. Сценарии (веса)
+## 4. Scenarios (Weights)
 
-| Сценарий | Метод / Endpoint | Вес | Тип |
+| Scenario | Method / Endpoint | Weight | Type |
 | :--- | :--- | :---: | :--- |
-| Список бронирований | GET /booking | 3 | Чтение |
-| Бронь по ID | GET /booking/1 | 2 | Чтение |
-| Создание брони | POST /booking | 1 | Запись |
-| Проверка доступности | GET /ping | 1 | Health |
+| Booking list | GET /booking | 3 | Read |
+| Booking by ID | GET /booking/1 | 2 | Read |
+| Create booking | POST /booking | 1 | Write |
+| Availability check | GET /ping | 1 | Health |
 
-Соотношение чтение:запись ≈ 5:1 — типично для карточки товара/заказа.
+Read-to-write ratio ≈ 5:1, typical for product/order detail pages.
 
-## 5. Метрики и что они означают
+## 5. Metrics and Their Meaning
 
-| Метрика | Что показывает | Почему важно |
+| Metric | Measures | Importance |
 | :--- | :--- | :--- |
-| Average response time | Среднее время отклика | Общее впечатление пользователя |
-| p95 / p99 | 95-й / 99-й перцентиль | Худшие случаи, которые заметны пользователям |
-| RPS (requests per second) | Пропускная способность | Сколько запросов выдерживает система |
-| Failure rate | Доля ошибок | Критично для платежей и заказов |
-| Concurrency | Одновременные ВП | Нагрузка на соединения/потоки |
+| Average response time | Average response latency | Overall user experience |
+| p95 / p99 | 95th / 99th percentile | Worst cases users notice |
+| RPS (requests per second) | Throughput | Number of requests the system can handle |
+| Failure rate | Error percentage | Critical for payments and orders |
+| Concurrency | Concurrent VUs | Load on connections/threads |
 
-## 6. Окружение
+## 6. Environment
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| Хост | https://restful-booker.herokuapp.com |
-| Инструмент | Locust 2.x (Python) |
-| Локальный запуск | `locust -f locustfile.py --host=...` |
+| Host | https://restful-booker.herokuapp.com |
+| Tool | Locust 2.x (Python) |
+| Local execution | `locust -f locustfile.py --host=...` |
 | Headless | `locust -f locustfile.py --host=... --headless -u 50 -r 5 -t 5m --html report.html` |
-| ОС агента | Windows 11 / Ubuntu 22.04 |
+| Agent OS | Windows 11 / Ubuntu 22.04 |
 
-> Внимание: публичный демо-сервер — общий ресурс. Не проводите агрессивные
-> стресс-тесты (100+ ВП) без необходимости; для учебных целей используйте локальный экземпляр API.
+> Caution: the public demo server is a shared resource. Do not run aggressive
+> stress tests (100+ VUs) unnecessarily; use a local API instance for training.
 
-## 7. Критерии успеха / провала
+## 7. Pass / Fail Criteria
 
-- ✅ **Pass:** p95 укладывается в NFR, ошибок < 1%, система восстанавливается после снятия нагрузки.
-- ❌ **Fail:** p95 > 2× порога, доля 5xx > 1%, ответы 5xx покрываются после снятия нагрузки.
+- ✅ **Pass:** p95 meets NFRs, errors < 1%, and the system recovers after load removal.
+- ❌ **Fail:** p95 > 2× threshold, 5xx rate > 1%, or 5xx responses persist after load removal.
 
-## 8. Риски
+## 8. Risks
 
-| Риск | Мера |
+| Risk | Mitigation |
 | :--- | :--- |
-| Демо-сервер может ограничивать запросы | Использовать локальный docker-экземпляр |
-| Сетевые задержки искажают результаты | Фиксировать географическое положение агента, запускать неоднократно |
-| Тестовые данные засорят БД | Использовать отдельные тестовые бронирования / очистку |
+| Demo server may throttle requests | Use a local Docker instance |
+| Network latency distorts results | Record agent geography and repeat the run |
+| Test data pollutes the database | Use dedicated test bookings / cleanup |
 
-## 9. Фактические результаты (пилотный прогон)
+## 9. Actual Results (Pilot Run)
 
-Проведён сокращённый прогон: 10 ВП, 2 ВП/с, 30 с. Полный отчёт — `artifacts/locust-report.html`.
+A short run was performed: 10 VUs, 2 VUs/s, 30 s. Full report: `artifacts/locust-report.html`.
 
-| Метрика | NFR | Факт | Вердикт |
+| Metric | NFR | Actual | Verdict |
 | :--- | :--- | :--- | :--- |
-| Avg, все сценарии | — | 276 мс | — |
-| p95, GET /booking | < 1000 мс | 330 мс | ✅ |
-| p95, POST /booking | < 1500 мс | 490 мс | ✅ |
-| Доля ошибок | < 1% | 0% (0/123) | ✅ |
+| Avg, all scenarios | — | 276 ms | — |
+| p95, GET /booking | < 1000 ms | 330 ms | ✅ |
+| p95, POST /booking | < 1500 ms | 490 ms | ✅ |
+| Error rate | < 1% | 0% (0/123) | ✅ |
 | RPS | — | 4.23 | — |
 
-Полный сценарий 50 ВП не запускался: публичный демо-сервер — общий ресурс.
-План остаётся в силе для локального экземпляра API.
+The full 50-VU scenario was not run because the public demo server is a shared resource.
+The plan remains applicable to a local API instance.
 
-## 10. Отчёт
+## 10. Report
 
-Итоговый отчёт содержит:
-- графики response time / RPS / failures;
-- таблицу по сценариям (avg, p95, p99, failure rate);
-- сравнение с NFR (Go / No-Go);
-- рекомендации (например, добавить кэш, оптимизировать запрос, увеличить пул соединений).
+The final report contains:
+- response time / RPS / failures graphs;
+- a per-scenario table (avg, p95, p99, failure rate);
+- comparison with NFRs (Go / No-Go);
+- recommendations (e.g., add caching, optimize a query, increase the connection pool).

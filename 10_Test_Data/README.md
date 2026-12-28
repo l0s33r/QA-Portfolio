@@ -1,22 +1,24 @@
-# Генерация тестовых данных
+# Test Data Generation
 
-## Файлы
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `generate_data.py` | Генератор на stdlib: клиенты, товары, бронирования |
-| `artifacts/generated-data.json` | Реальный вывод: 10 клиентов, 10 товаров, 5 броней |
-| `artifacts/generated-inserts.sql` | Готовые INSERT'ы для БД из `04_SQL/schema.sql` |
+| `generate_data.py` | Standard-library generator: customers, products, bookings |
+| `artifacts/generated-data.json` | Actual output: 10 customers, 10 products, 5 bookings |
+| `artifacts/generated-inserts.sql` | Ready-to-run INSERT statements for the database in `04_SQL/schema.sql` |
 
-## Запуск
+## Execution
 
 ```bash
 python generate_data.py
 ```
 
-`random.seed(42)` — обязательно: данные воспроизводимы, и на них можно сослаться в баг-репорте.
+`random.seed(42)` is required: the data is reproducible and can be referenced in a bug report.
 
-## Результат прогона
+## Run Output
+
+The following original console output is retained verbatim as run evidence.
 
 ```
 customers: 10, products: 10, bookings: 5
@@ -25,20 +27,18 @@ customers: 10, products: 10, bookings: 5
  броней с additionalneeds: 2
 ```
 
-Данные специально содержат «неидеальные» случаи:
+The data includes deliberate edge cases:
 
-- `phone = NULL` у части клиентов — проверка обязательных полей;
-- товар с `stock_qty = 0` — проверка активной витрины без остатка;
-- `additionalneeds = None` у части броней — проверка необязательного поля API.
+- `phone = NULL` for some customers — required-field checks;
+- a product with `stock_qty = 0` — active storefront listing without stock;
+- `additionalneeds = None` for some bookings — optional API field checks.
 
-## Зачем это QA
+## Why This Helps QA
 
-- Не нужно вручную придумывать данные для каждого негативного сценария.
-- Один и тот же seed даёт одинаковый набор — баг воспроизводим.
-- JSON сразу пригоден для Postman (`POST /booking`), SQL — для загрузки в тестовую БД.
+- Avoid manually inventing data for every negative scenario.
+- A consistent seed produces the same set, making bugs reproducible.
+- JSON is ready for Postman (`POST /booking`); SQL is ready for the test database.
 
-## Что можно улучшить
+## Possible Improvements
 
-Подключить `Faker` для реалистичных имён/адресов и `hypothesis` для property-based тестов,
-если бы проект использовал эти библиотеки. Здесь намеренно выбран stdlib,
-чтобы скрипт запускался без установки зависимостей.
+Add `Faker` for realistic names/addresses and `hypothesis` for property-based tests if the project uses those libraries. The standard library is intentional here so the script runs without installing dependencies.

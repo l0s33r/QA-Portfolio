@@ -1,76 +1,75 @@
-# Чек-лист мобильного тестирования
+# Mobile Testing Checklist
 
-> Демо-приложение: Sauce Demo. Профили устройств — `artifacts/mobile-test-data.json`.
+> Demo application: Sauce Demo. Device profiles: `artifacts/mobile-test-data.json`.
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| **Устройства** | iPhone 12 (390×844), iPhone SE (375×667), Pixel 7 (412×915), Galaxy S21 (360×800), iPad mini (768×1024) |
-| **ОС** | iOS 16.6 / 17.4, Android 13 / 14, iPadOS 17.4 |
-| **Инструменты** | Playwright device emulation, Chrome DevTools, реальные устройства — по возможности |
-| **Дата** | 30.11.2026 |
-| **Автор** | QA Engineer |
+| **Devices** | iPhone 12 (390×844), iPhone SE (375×667), Pixel 7 (412×915), Galaxy S21 (360×800), iPad mini (768×1024) |
+| **OS** | iOS 16.6 / 17.4, Android 13 / 14, iPadOS 17.4 |
+| **Tools** | Playwright device emulation, Chrome DevTools, physical devices when available |
+| **Date** | 30.11.2026 |
+| **Author** | QA Engineer |
 
-## 1. Вёрстка и адаптивность
+## 1. Layout and Responsiveness
 
-| ID | Проверка | Ожидаемый результат | Статус |
+| ID | Check | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| M-01 | Горизонтальный скролл на всех вьюпортах | `scrollWidth <= innerWidth` | ✅ 4/4 профиля |
-| M-02 | Отображение каталога | Карточки не перекрываются, текст читается | ✅ |
-| M-03 | Перекрытие названия и кнопки «Add to cart» | Нет пересечения bounding box | ✅ (BUG-007 закрыт) |
-| M-04 | Поворот в landscape | Нет горизонтального скролла, контент доступен | ✅ 4/4 |
-| M-05 | iPad mini 768×1024 | Планшетная вёрстка без растягивания элементов | ⏳ |
-| M-06 | Масштабирование текста (system font size 200%) | Текст не обрезается | ⏳ |
+| M-01 | Horizontal scrolling on all viewports | `scrollWidth <= innerWidth` | ✅ 4/4 profiles |
+| M-02 | Catalog display | Cards do not overlap; text is readable | ✅ |
+| M-03 | Overlap of the title and "Add to cart" button | Bounding boxes do not intersect | ✅ (BUG-007 closed) |
+| M-04 | Rotate into landscape | No horizontal scrolling; content accessible | ✅ 4/4 |
+| M-05 | iPad mini 768×1024 | Tablet layout without stretched elements | ⏳ |
+| M-06 | Text scaling (system font size 200%) | Text is not clipped | ⏳ |
 
-## 2. Тач-взаимодействие
+## 2. Touch Interaction
 
-| ID | Проверка | Ожидаемый результат | Статус |
+| ID | Check | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| M-07 | Тач-цели ≥ 44×44 px | Все интерактивные элементы доступны | ❌ BUG-010 |
-| M-08 | Кнопка «Open Menu» | Размер ≥ 44×44 | ❌ 20×20, BUG-010 |
-| M-09 | Пункты бокового меню | Высота ≥ 44 px | ❌ 41 px, BUG-010 |
-| M-10 | Кнопка «Add to cart» | Высота ≥ 44 px | ❌ 34 px, BUG-010 |
-| M-11 | Тап по товару открывает карточку | Переход по `tap()` | ✅ |
-| M-12 | Отсутствие «фантомных» тапов | Один тап = одно действие | ✅ |
-| M-13 | Доступность elements при scroll | Кнопки кликабельны после прокрутки | ✅ |
+| M-07 | Touch targets ≥ 44×44 px | All interactive elements accessible | ❌ BUG-010 |
+| M-08 | "Open Menu" button | Size ≥ 44×44 | ❌ 20×20, BUG-010 |
+| M-09 | Sidebar menu items | Height ≥ 44 px | ❌ 41 px, BUG-010 |
+| M-10 | "Add to cart" button | Height ≥ 44 px | ❌ 34 px, BUG-010 |
+| M-11 | Tapping a product opens the card | Navigation using `tap()` | ✅ |
+| M-12 | No phantom taps | One tap = one action | ✅ |
+| M-13 | Element accessibility when scrolling | Buttons clickable after scrolling | ✅ |
 
-## 3. Мобильные сценарии
+## 3. Mobile Scenarios
 
-| ID | Сценарий | Статус |
+| ID | Scenario | Status |
 | :--- | :--- | :--- |
-| M-14 | Вход через тап (`tap()`) | ✅ |
-| M-15 | Добавление товара в корзину тапом | ✅ 4/4 |
-| M-16 | Переход в корзину и чекаут тапами | ✅ |
-| M-17 | Полный цикл оформления заказа | ✅ 4/4 |
-| M-18 | Возврат в каталог после оформления | ✅ |
+| M-14 | Login by tap (`tap()`) | ✅ |
+| M-15 | Add item to cart by tap | ✅ 4/4 |
+| M-16 | Enter cart and checkout using taps | ✅ |
+| M-17 | Complete order checkout | ✅ 4/4 |
+| M-18 | Return to catalog after checkout | ✅ |
 
-## 4. Сеть и производительность
+## 4. Network and Performance
 
-| ID | Профиль | Ожидаемый результат | Статус |
+| ID | Profile | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| M-19 | 2G edge (400 мс, 80 kbps) | Приложение загружается, нет «вечного» спиннера | ⏳ |
-| M-20 | 3G fast (150 мс) | Сценарии работают | ⏳ |
-| M-21 | Offline | Понятное сообщение об отсутствии сети | ⏳ (тестовый пользователь `performance_glitch_user`) |
-| M-22 | Переход 4G → 2G во время загрузки | Нет потери данных формы | ⏳ |
+| M-19 | 2G edge (400 ms, 80 kbps) | Application loads; no infinite spinner | ⏳ |
+| M-20 | 3G fast (150 ms) | Scenarios work | ⏳ |
+| M-21 | Offline | Understandable no-network message | ⏳ (test user `performance_glitch_user`) |
+| M-22 | Switch 4G → 2G during loading | No form data lost | ⏳ |
 
-> Сетевые профили заданы в `mobile-test-data.json`, но эмуляция сети в Playwright
-> в этом прогоне не включалась — пункты честно отмечены как Not Run.
+> Network profiles are defined in `mobile-test-data.json`, but Playwright network emulation was not enabled during this run. Items are marked honestly as Not Run.
 
-## 5. Локализация и ввод
+## 5. Localization and Input
 
-| ID | Проверка | Статус |
+| ID | Check | Status |
 | :--- | :--- | :--- |
-| M-23 | Локаль `en-US` (основной прогон) | ✅ |
-| M-24 | Локаль `ru-RU` — форматы дат/чисел | ⏳ |
-| M-25 | Мобильная клавиатура в полях формы | ⏳ |
-| M-26 | Автозаполнение SMS/кода | ⏳ (в демо нет) |
+| M-23 | Locale `en-US` (main run) | ✅ |
+| M-24 | Locale `ru-RU` — date/number formats | ⏳ |
+| M-25 | Mobile keyboard in form fields | ⏳ |
+| M-26 | SMS/code autofill | ⏳ (not in the demo) |
 
-## Итоги
+## Summary
 
-| Категория | Pass | Fail | Not Run |
+| Category | Pass | Fail | Not Run |
 | :--- | :---: | :---: | :---: |
-| Вёрстка | 5 | 0 | 2 |
-| Тач | 6 | 4 | 0 |
-| Сценарии | 5 | 0 | 0 |
-| Сеть | 0 | 0 | 4 |
-| Локализация | 1 | 0 | 3 |
-| **Итого** | **17** | **4** | **9** |
+| Layout | 5 | 0 | 2 |
+| Touch | 6 | 4 | 0 |
+| Scenarios | 5 | 0 | 0 |
+| Network | 0 | 0 | 4 |
+| Localization | 1 | 0 | 3 |
+| **Total** | **17** | **4** | **9** |

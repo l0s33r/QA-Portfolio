@@ -1,25 +1,25 @@
-# Отчётность
+# Reporting
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `Test_Summary_Report.md` | Итоги прогонов, метрики, вердикт по релизу |
-| `Defect_Analysis.md` | Распределение дефектов, приоритизация, наблюдения |
-| `Traceability_Matrix.md` | Требования ↔ тест-кейсы ↔ баги ↔ автотесты ↔ API ↔ SQL |
-| `Working_Process.md` | Как я работаю с требованиями, разработчиком и дефектами |
-| `generate_dashboard.py` | Сбор метрик из реальных логов |
-| `dashboard-data.json` | Машиночитаемые метрики (результат генератора) |
-| `dashboard.html` | Самостоятельный HTML-дашборд с графиками и галереей скриншотов |
+| `Test_Summary_Report.md` | Run results, metrics, release decision |
+| `Defect_Analysis.md` | Defect distribution, prioritization, observations |
+| `Traceability_Matrix.md` | Requirements ↔ test cases ↔ bugs ↔ automation ↔ API ↔ SQL |
+| `Working_Process.md` | How I work with requirements, developers, and defects |
+| `generate_dashboard.py` | Collect metrics from actual logs |
+| `dashboard-data.json` | Machine-readable metrics (generator output) |
+| `dashboard.html` | Standalone HTML dashboard with charts and a screenshot gallery |
 
-## Дашборд
+## Dashboard
 
-Открыть `dashboard.html` в браузере — внешние библиотеки не нужны.
-Данные берутся из логов прогонов, а не вводятся вручную:
+Open `dashboard.html` in a browser; no external libraries are needed.
+The data is taken from run logs rather than entered manually:
 
 ```bash
 python generate_dashboard.py
 ```
 
-Генератор читает:
+The generator reads:
 
 - `05_Automation/artifacts/pytest-run.log`
 - `03_API_Testing/artifacts/newman-run.log`
@@ -30,4 +30,4 @@ python generate_dashboard.py
 - `02_Bug_Reports/Bug_Reports.md`
 - `13_Evidence/artifacts/*.png`
 
-После любого нового прогона достаточно перезапустить генератор — цифры обновятся сами.
+Rerun the generator after any new test run to update the figures automatically.

@@ -1,30 +1,30 @@
-# Баг-репорты (Jira-style)
+# Bug Reports (Jira-style)
 
-> Примеры оформления дефектов в стиле Jira: окружение, шаги воспроизведения,
-> Severity / Priority, фактический и ожидаемый результаты, доказательная база.
+> Examples of Jira-style defect reports: environment, steps to reproduce,
+> Severity / Priority, actual and expected results, and supporting evidence.
 
-## Легенда
+## Legend
 
-### Severity (серьёзность — техническое воздействие)
+### Severity (technical impact)
 
-| Уровень | Описание |
+| Level | Description |
 | :--- | :--- |
-| **Blocker** | Полная блокировка работы, нет обходного пути |
-| **Critical** | Критический сбой, потеря данных/денег, обходного пути нет |
-| **Major** | Существенный сбой основной функции, есть обходной путь |
-| **Minor** | Незначительный дефект, не влияет на критический путь |
-| **Trivial** | Косметика, опечатки, мелкие UI-недочёты |
+| **Blocker** | Work is completely blocked; no workaround |
+| **Critical** | Critical failure, loss of data/money; no workaround |
+| **Major** | Significant failure of a core function; workaround available |
+| **Minor** | Minor defect that does not affect the critical path |
+| **Trivial** | Cosmetic issues, typos, minor UI flaws |
 
-### Priority (приоритет — очередность исправления)
+### Priority (order of resolution)
 
-| Уровень | Описание |
+| Level | Description |
 | :--- | :--- |
-| **Highest** | Исправить немедленно, блокирует релиз |
-| **High** | Исправить в текущем спринте |
-| **Medium** | Запланировать в ближайшем спринте |
-| **Low** | Исправить по возможности |
+| **Highest** | Fix immediately; blocks the release |
+| **High** | Fix in the current sprint |
+| **Medium** | Schedule for an upcoming sprint |
+| **Low** | Fix when possible |
 
-### Матрица Severity × Priority
+### Severity × Priority Matrix
 
 |  | Highest | High | Medium | Low |
 | :--- | :--- | :--- | :--- | :--- |
@@ -36,9 +36,9 @@
 
 ---
 
-## BUG-001 | [Major / High] Подозрение на неверный пересчёт суммы — Closed, Not a Bug
+## BUG-001 | [Major / High] Suspected incorrect total recalculation — Closed, Not a Bug
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-001 |
 | **Summary** | Suspected stale cart total after removing an item — not reproduced |
@@ -51,30 +51,30 @@
 | **Labels** | `regression`, `calculation`, `false-positive` |
 | **Environment** | Chrome 120 / Windows 11, 1920×1080, Playwright |
 
-**Шаги проверки:**
-1. Воспроизвести сценарий «добавить 2 товара → удалить один в корзине → чекаут» через `capture_evidence.py`.
-2. Зафиксировать значения `Item total`, `Tax`, `Total` на шаге обзора.
+**Verification Steps:**
+1. Reproduce the scenario "add 2 items → remove one from the cart → checkout" using `capture_evidence.py`.
+2. Record the `Item total`, `Tax`, and `Total` values on the overview step.
 
-**Ожидалось (по исходной гипотезе):** сумма остаётся $39.98, Total $43.18.
+**Expected (based on the initial hypothesis):** the item total remains $39.98, Total $43.18.
 
-**Фактически:**
-- В корзине после удаления остаётся ровно один товар: `Sauce Labs Bike Light`.
-- `Item total = $9.99`, `Tax = $0.80`, `Total = $10.79` — пересчёт корректен.
-- Повторный прогон с явными ожиданиями (`expect(...).to_have_count(2)`) дал тот же результат.
+**Actual:**
+- Exactly one item remains in the cart after removal: `Sauce Labs Bike Light`.
+- `Item total = $9.99`, `Tax = $0.80`, `Total = $10.79` — recalculation is correct.
+- A repeat run with explicit waits (`expect(...).to_have_count(2)`) produced the same result.
 
-**Доказательства:**
-- `13_Evidence/artifacts/05_checkout_after_remove_1920x1080.png` — экран обзора с корректными суммами.
-- `13_Evidence/artifacts/04_cart_two_items_1920x1080.png` — состояние до удаления.
+**Evidence:**
+- `13_Evidence/artifacts/05_checkout_after_remove_1920x1080.png` — overview screen with correct totals.
+- `13_Evidence/artifacts/04_cart_two_items_1920x1080.png` — state before removal.
 
-**Вывод:** дефект закрыт как **Not a Bug**. Первоначальное впечатление возникло из-за того,
-что значения считывались до завершения SPA-рендера. Урок: сначала ждём стабильного состояния,
-потом фиксируем фактический результат. Автотест `test_total_calculation` остался как защита от регрессии.
+**Conclusion:** The defect was closed as **Not a Bug**. The initial impression arose because
+the values were read before SPA rendering had completed. Lesson: first wait for a stable state,
+then record the actual result. The automated test `test_total_calculation` was retained as regression protection.
 
 ---
 
-## BUG-002 | [Major / Medium] Подозрение на скрытую валидацию логина — Closed, Not a Bug
+## BUG-002 | [Major / Medium] Suspected hidden login validation — Closed, Not a Bug
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-002 |
 | **Summary** | Suspected missing login validation message — not reproduced |
@@ -87,28 +87,28 @@
 | **Labels** | `validation`, `login`, `false-positive` |
 | **Environment** | Chrome 120 / Windows 11, 1920×1080 |
 
-**Шаги проверки:**
-1. Открыть форму логина, нажать **Login** с пустыми полями.
-2. Замерить видимость сообщения через 0, 50, 100, 300 и 1000 мс.
+**Verification Steps:**
+1. Open the login form and click **Login** with empty fields.
+2. Measure message visibility after 0, 50, 100, 300, and 1000 ms.
 
-**Ожидалось (по исходной гипотезе):** сообщение появляется на ~50 мс и исчезает.
+**Expected (based on the initial hypothesis):** the message appears for ~50 ms and disappears.
 
-**Фактически:** сообщение `Epic sadface: Username is required` видимо на всех замерах
-(0 / 50 / 100 / 300 / 1000 мс) и остаётся на экране.
+**Actual:** The message `Epic sadface: Username is required` is visible at every measurement
+(0 / 50 / 100 / 300 / 1000 ms) and remains on screen.
 
-**Доказательства:**
-- `13_Evidence/artifacts/02_login_validation_1920x1080.png` — ошибка отображается через 300 мс после клика.
-- Автотест `test_login_with_empty_fields` проходит стабильно.
+**Evidence:**
+- `13_Evidence/artifacts/02_login_validation_1920x1080.png` — the error is displayed 300 ms after the click.
+- The automated test `test_login_with_empty_fields` passes consistently.
 
-**Вывод:** дефект закрыт как **Not a Bug**. Первоначальное наблюдение, вероятно, было связано
-с анимацией появления ошибки в момент клика. Теперь в чек-листе зафиксировано: проверять сообщение
-после завершения анимации, а не в момент нажатия.
+**Conclusion:** The defect was closed as **Not a Bug**. The initial observation was likely related
+to the error's entrance animation at the moment of the click. The checklist now specifies that the
+message must be checked after the animation completes, not at the moment of clicking.
 
 ---
 
-## BUG-003 | [Minor / Low] Дублирование карточек товара в каталоге (`problem_user`)
+## BUG-003 | [Minor / Low] Duplicate product cards in the catalog (`problem_user`)
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-003 |
 | **Summary** | Duplicated product cards in inventory for `problem_user` |
@@ -120,22 +120,22 @@
 | **Labels** | `test-user`, `catalog` |
 | **Environment** | Chrome 120 / Windows 11 |
 | **Steps to Reproduce:** | |
-| 1. Авторизоваться `problem_user / secret_sauce`. | |
-| 2. Открыть `/inventory.html`. | |
+| 1. Log in as `problem_user / secret_sauce`. | |
+| 2. Open `/inventory.html`. | |
 
 **Expected Result:**
-- Отображается 6 уникальных карточек товаров, как у `standard_user`.
+- 6 unique product cards are displayed, as for `standard_user`.
 
 **Actual Result:**
-- Некоторые товары отображаются по два раза; общее количество карточек > 6.
+- Some products are displayed twice; the total number of cards is > 6.
 
-**Workaround:** Использовать `standard_user` для основных сценариев.
+**Workaround:** Use `standard_user` for the main scenarios.
 
 ---
 
-## BUG-004 | [Minor / Low] Некорректные изображения товаров (`problem_user`)
+## BUG-004 | [Minor / Low] Incorrect product images (`problem_user`)
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-004 |
 | **Summary** | Product images do not match product names for `problem_user` |
@@ -147,24 +147,24 @@
 | **Labels** | `test-user`, `ui`, `ui-mismatch` |
 | **Environment** | Chrome 120 / Windows 11 |
 | **Steps to Reproduce:** | |
-| 1. Авторизоваться `problem_user / secret_sauce`. | |
-| 2. Открыть каталог. | |
-| 3. Сравнить изображения с названиями товаров. | |
+| 1. Log in as `problem_user / secret_sauce`. | |
+| 2. Open the catalog. | |
+| 3. Compare the images with the product names. | |
 
 **Expected Result:**
-- Изображение соответствует товару (например, рюкзак для «Sauce Labs Backpack»).
+- Each image matches its product (e.g., a backpack for "Sauce Labs Backpack").
 
 **Actual Result:**
-- У части товаров изображения не соответствуют названию или не загружаются
+- Some product images do not match the name or fail to load
   (`img.naturalWidth === 0`).
 
-**Found by:** Exploratory testing (см. `Test_Design_Techniques.md`, эвристика «Data/Function»).
+**Found by:** Exploratory testing (see `Test_Design_Techniques.md`, "Data/Function" heuristic).
 
 ---
 
-## BUG-005 | [Minor / Low] Сортировка по цене не работает (`problem_user`)
+## BUG-005 | [Minor / Low] Price sorting does not work (`problem_user`)
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-005 |
 | **Summary** | Price sorting returns incorrect order for `problem_user` |
@@ -176,23 +176,23 @@
 | **Labels** | `test-user`, `sorting` |
 | **Environment** | Chrome 120 / Windows 11 |
 | **Steps to Reproduce:** | |
-| 1. Авторизоваться `problem_user / secret_sauce`. | |
-| 2. Выбрать в селекторе «Price (low to high)». | |
-| 3. Зафиксировать порядок цен. | |
+| 1. Log in as `problem_user / secret_sauce`. | |
+| 2. Select "Price (low to high)" in the dropdown. | |
+| 3. Record the price order. | |
 
 **Expected Result:**
-- Цены отсортированы по возрастанию.
+- Prices are sorted in ascending order.
 
 **Actual Result:**
-- Порядок цен не соответствует выбранной сортировке.
+- The price order does not match the selected sorting option.
 
-**Workaround:** Проверять сортировку под `standard_user`.
+**Workaround:** Check sorting as `standard_user`.
 
 ---
 
-## BUG-006 | [Major / Medium] Почтовый индекс принимает нечисловые значения
+## BUG-006 | [Major / Medium] Postal Code accepts non-numeric values
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-006 |
 | **Summary** | Postal Code field accepts alphabetic characters |
@@ -204,31 +204,31 @@
 | **Labels** | `validation`, `checkout`, `data-integrity` |
 | **Environment** | Chrome 120 / Windows 11 / Safari 17 / macOS 14 |
 | **Steps to Reproduce:** | |
-| 1. Добавить товар в корзину и нажать **Checkout**. | |
-| 2. Заполнить First Name = `Ivan`, Last Name = `Petrov`. | |
-| 3. В Postal Code ввести `abc`. | |
-| 4. Нажать **Continue**. | |
+| 1. Add a product to the cart and click **Checkout**. | |
+| 2. Fill in First Name = `Ivan`, Last Name = `Petrov`. | |
+| 3. Enter `abc` in Postal Code. | |
+| 4. Click **Continue**. | |
 
 **Expected Result:**
-- Ошибка валидации: «Postal Code must contain digits only», переход к шагу №2 заблокирован.
+- Validation error: "Postal Code must contain digits only"; progression to step 2 is blocked.
 
 **Actual Result:**
-- Форма принимает значение `abc`, оформление продолжается. Заказ создаётся с невалидным индексом.
+- The form accepts the value `abc` and checkout continues. An order is created with an invalid postal code.
 
 **Additional Info:**
-- Потенциальное влияние: невалидные данные попадают в заказы и в аналитику;
-  при интеграции со службой доставки это может привести к ошибкам.
-- Требуется уточнение требований: допустим ли буквенно-цифровой формат (например, UK postcode).
+- Potential impact: invalid data enters orders and analytics;
+  integration with a delivery service could result in errors.
+- Requirements must be clarified: is an alphanumeric format allowed (e.g., UK postcode)?
 
-**Workaround:** Нет (валидация на клиенте отсутствует).
+**Workaround:** None (client-side validation is missing).
 
-**Связанные тест-кейсы:** TC-11.
+**Related test cases:** TC-11.
 
 ---
 
-## BUG-007 | [Major / Medium] Подозрение на перекрытие на мобильном — Closed, Not a Bug
+## BUG-007 | [Major / Medium] Suspected overlap on mobile — Closed, Not a Bug
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-007 |
 | **Summary** | Suspected overlap of "Add to cart" and product name — not reproduced |
@@ -241,24 +241,24 @@
 | **Labels** | `responsive`, `mobile`, `false-positive` |
 | **Environment** | Playwright emulation: iPhone 12 (390×844), iPhone SE, Pixel 7, Galaxy S21 |
 
-**Шаги проверки:**
-1. Запустить `12_Mobile_Testing/test_mobile.py::test_product_name_and_button_do_not_overlap`.
-2. Замерить bounding box названия товара и кнопки на 4 профилях.
+**Verification Steps:**
+1. Run `12_Mobile_Testing/test_mobile.py::test_product_name_and_button_do_not_overlap`.
+2. Measure the bounding boxes of the product name and button on 4 profiles.
 
-**Ожидалось:** кнопка перекрывает название на 390 px.
+**Expected:** The button overlaps the product name at 390 px.
 
-**Фактически:** вертикальное пересечение отрицательное на всех профилях
-(−167 px для iPhone 12/Pixel 7, −187 px для iPhone SE/Galaxy S21). Кнопка расположена
-ниже названия, текст читается полностью, горизонтального скролла нет.
+**Actual:** Vertical intersection is negative on every profile
+(−167 px for iPhone 12/Pixel 7, −187 px for iPhone SE/Galaxy S21). The button is positioned
+below the product name, the text is fully readable, and there is no horizontal scrolling.
 
-**Вывод:** дефект закрыт как **Not a Bug**. Настоящая мобильная проблема — размеры тач-целей,
-она описана отдельно в **BUG-010**. TC-14 разблокирован и переведён в Pass.
+**Conclusion:** The defect was closed as **Not a Bug**. The actual mobile issue is the touch target
+size, which is documented separately in **BUG-010**. TC-14 was unblocked and moved to Pass.
 
 ---
 
-## BUG-008 | [Minor / Low] Превышение времени отклика при оформлении заказа (`performance_glitch_user`)
+## BUG-008 | [Minor / Low] Excessive response time during checkout (`performance_glitch_user`)
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-008 |
 | **Summary** | Checkout completion takes >5 seconds for `performance_glitch_user` |
@@ -268,28 +268,28 @@
 | **Priority** | Low |
 | **Component** | Performance |
 | **Labels** | `performance`, `slow-response` |
-| **Environment** | Chrome 120 / Windows 11, сеть: Wi-Fi 50 Мбит/с |
+| **Environment** | Chrome 120 / Windows 11, network: Wi-Fi 50 Mbps |
 | **Steps to Reproduce:** | |
-| 1. Авторизоваться `performance_glitch_user / secret_sauce`. | |
-| 2. Добавить товар, пройти **Checkout** → **Finish**. | |
-| 3. Замерять время до появления «Thank you for your order!». | |
+| 1. Log in as `performance_glitch_user / secret_sauce`. | |
+| 2. Add a product, then proceed through **Checkout** → **Finish**. | |
+| 3. Measure the time until "Thank you for your order!" appears. | |
 
 **Expected Result:**
-- Экран подтверждения отображается ≤ 2 сек (NFR).
+- The confirmation screen is displayed within ≤ 2 seconds (NFR).
 
 **Actual Result:**
-- Время отклика 5–7 секунд без индикатора загрузки.
+- Response time is 5–7 seconds without a loading indicator.
 
 **Additional Info:**
-- Поведение воспроизводится стабильно у специального тестового пользователя.
-- Для обычных пользователей время < 1 сек.
-- Рекомендация: добавить спиннер и обработать таймаут на клиенте.
+- The behavior reproduces consistently for the special test user.
+- For regular users, the response time is < 1 second.
+- Recommendation: add a spinner and handle timeouts on the client side.
 
 ---
 
-## BUG-009 | [Trivial / Low] Подозрение на отсутствие ALT-атрибутов — Closed, Not a Bug
+## BUG-009 | [Trivial / Low] Suspected missing ALT attributes — Closed, Not a Bug
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-009 |
 | **Summary** | Suspected missing ALT text on product images — not reproduced |
@@ -302,28 +302,28 @@
 | **Labels** | `a11y`, `wcag`, `false-positive` |
 | **Environment** | Chrome 120 / Windows 11, axe-core 4.10.2 |
 
-**Шаги проверки:**
-1. Запустить `11_Accessibility/axe_check.py` на страницах логина и каталога.
-2. Посмотреть правила WCAG 2.1 A/AA в `artifacts/axe-results.json`.
+**Verification Steps:**
+1. Run `11_Accessibility/axe_check.py` on the login and catalog pages.
+2. Review the WCAG 2.1 A/AA rules in `artifacts/axe-results.json`.
 
-**Ожидалось:** нарушение 1.1.1 Non-text Content — у изображений нет осмысленного ALT.
+**Expected:** Violation of 1.1.1 Non-text Content — images have no meaningful ALT text.
 
-**Фактически:** axe-core не нашёл ни одного нарушения:
-- логин: 0 violations / 18 passes;
-- каталог: 0 violations / 26 passes / 1 incomplete.
+**Actual:** axe-core found no violations:
+- login: 0 violations / 18 passes;
+- catalog: 0 violations / 26 passes / 1 incomplete.
 
-В DOM у изображений товаров есть `alt="Sauce Labs Backpack"` и т.п. — как и у кнопки меню
-(`alt="Open Menu"`). Первоначальное наблюдение было сделано визуально и не подтвердилось.
+In the DOM, product images have attributes such as `alt="Sauce Labs Backpack"`, as does the menu button
+(`alt="Open Menu"`). The initial observation was made visually and was not confirmed.
 
-**Вывод:** дефект закрыт как **Not a Bug**. Оставил запись в репозитории специально,
-чтобы показать, что я закрываю неподтверждённые находки, а не только открываю баги.
-Единичный `incomplete` на каталоге требует ручной проверки, но не является нарушением.
+**Conclusion:** The defect was closed as **Not a Bug**. I deliberately retained this entry in the
+repository to demonstrate that I close unconfirmed findings rather than just opening bugs.
+The single `incomplete` result for the catalog requires manual review but is not a violation.
 
 ---
 
-## BUG-010 | [Minor / Medium] Тач-цели мобильных элементов меньше 44×44 px
+## BUG-010 | [Minor / Medium] Mobile touch targets are smaller than 44×44 px
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
 | **Key** | BUG-010 |
 | **Summary** | Mobile touch targets are smaller than 44x44 px |
@@ -335,38 +335,38 @@
 | **Labels** | `mobile`, `touch`, `wcag-2.5.5`, `ui` |
 | **Environment** | Playwright emulation: iPhone 12 (390×844), iPhone SE (375×667), Pixel 7 (412×915), Galaxy S21 (360×800) |
 
-**Шаги воспроизведения:**
-1. Открыть каталог на любом из 4 мобильных профилей (`12_Mobile_Testing/conftest.py`).
-2. Замерить `getBoundingClientRect()` у интерактивных элементов.
-3. Сравнить с рекомендуемым минимумом 44×44 px.
+**Steps to Reproduce:**
+1. Open the catalog on any of the 4 mobile profiles (`12_Mobile_Testing/conftest.py`).
+2. Measure the `getBoundingClientRect()` of interactive elements.
+3. Compare the dimensions with the recommended minimum of 44×44 px.
 
 **Expected Result:**
-- Все интерактивные элементы имеют тач-цель не менее 44×44 px.
+- All interactive elements have a touch target of at least 44×44 px.
 
 **Actual Result:**
 
-| Элемент | Размер | Где |
+| Element | Size | Location |
 | :--- | :--- | :--- |
-| Кнопка «Open Menu» | 20×20 px | Шапка, все 4 профиля |
-| Пункты бокового меню | высота 41 px | All Items, About, Logout, Reset App State |
-| Кнопка «Add to cart» | высота 34 px | Каждая карточка товара |
+| "Open Menu" button | 20×20 px | Header, all 4 profiles |
+| Side menu items | 41 px high | All Items, About, Logout, Reset App State |
+| "Add to cart" button | 34 px high | Every product card |
 
-**Влияние:** сложность попадания пальцем, особенно на iPhone SE и Galaxy S21;
-риск случайного тапа по соседнему элементу. Рекомендация WCAG 2.5.5 (AAA) и Apple HIG / Material Design.
+**Impact:** Difficulty tapping the target with a finger, especially on iPhone SE and Galaxy S21;
+risk of accidentally tapping an adjacent element. Relevant recommendations: WCAG 2.5.5 (AAA) and Apple HIG / Material Design.
 
-**Воспроизводимость:** стабильно, 4/4 профиля.
-**Доказательство:** `12_Mobile_Testing/artifacts/mobile-first-run.log` — 4 failed на размере «Add to cart»;
-в итоговом прогоне три теста переведены в `xfail(strict=True)` с указанием этого бага.
+**Reproducibility:** Consistent, 4/4 profiles.
+**Evidence:** `12_Mobile_Testing/artifacts/mobile-first-run.log` — 4 failed on the "Add to cart" size;
+in the final run, three tests were marked as `xfail(strict=True)` with a reference to this bug.
 
-**Рекомендация:** увеличить минимальные размеры до 44×44 px (или добавить невидимый padding,
-расширяющий область нажатия), не меняя визуальный размер иконок.
+**Recommendation:** Increase the minimum dimensions to 44×44 px (or add invisible padding
+to expand the touch area) without changing the visual size of the icons.
 
-**Связанные артефакты:** `12_Mobile_Testing/Mobile_Checklist.md` (M-07…M-10),
-`Mobile_Test_Plan.md` (раздел 6).
+**Related artifacts:** `12_Mobile_Testing/Mobile_Checklist.md` (M-07…M-10),
+`Mobile_Test_Plan.md` (section 6).
 
 ---
 
-## Сводка дефектов
+## Defect Summary
 
 | Key | Severity | Priority | Component | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -381,11 +381,11 @@
 | BUG-009 | Trivial | Low | Accessibility | Closed (Not a Bug) |
 | BUG-010 | Minor | Medium | UI / Mobile | Open |
 
-**Итого:** 10 зарегистрированных находок — 6 открытых (1 Major, 5 Minor) и 4 закрытые как Not a Bug
-(BUG-001, 002, 007, 009 — гипотезы опровергнуты замерами и скриншотами).
+**Total:** 10 reported findings — 6 open (1 Major, 5 Minor) and 4 closed as Not a Bug
+(BUG-001, 002, 007, 009 — hypotheses disproved by measurements and screenshots).
 
-**Рекомендация по релизу:** **Go с условиями**. Критических дефектов нет; единственный открытый Major
-(BUG-006 — почтовый индекс принимает буквы) требует уточнения требования, а не срочного хотфикса.
-Перед релизом запланировать исправление тач-целей (BUG-010) и уточнить формат postal code.
+**Release recommendation:** **Go with conditions**. There are no critical defects; the only open Major
+(BUG-006 — the postal code accepts letters) requires clarification of the requirement rather than an urgent hotfix.
+Before release, schedule a fix for the touch targets (BUG-010) and clarify the postal code format.
 
-> Шаблон для новых багов: [`Bug_Report_Template.md`](./Bug_Report_Template.md).
+> Template for new bugs: [`Bug_Report_Template.md`](./Bug_Report_Template.md).

@@ -1,13 +1,13 @@
-# Accessibility-тестирование (axe-core + Playwright)
+# Accessibility Testing (axe-core + Playwright)
 
-## Файлы
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `axe_check.py` | Скрипт: открывает страницы, внедряет axe-core, собирает нарушения WCAG |
-| `artifacts/axe-results.json` | Реальный результат прогона |
+| `axe_check.py` | Script opens pages, injects axe-core, and collects WCAG violations |
+| `artifacts/axe-results.json` | Actual run result |
 
-## Запуск
+## Execution
 
 ```bash
 pip install -r ../05_Automation/requirements.txt
@@ -15,29 +15,27 @@ playwright install chromium
 python axe_check.py
 ```
 
-axe-core подгружается с CDN (`cdnjs.cloudflare.com`), поэтому отдельно его ставить не нужно.
-Проверяются теги `wcag2a`, `wcag2aa`, `wcag21aa`.
+axe-core is loaded from a CDN (`cdnjs.cloudflare.com`), so no separate installation is needed.
+The checked tags are `wcag2a`, `wcag2aa`, and `wcag21aa`.
 
-## Результат реального прогона
+## Actual Run Result
 
-| Страница | Violations | Passes | Incomplete |
+| Page | Violations | Passes | Incomplete |
 | :--- | :---: | :---: | :---: |
-| Логин (`/`) | 0 | 18 | 0 |
-| Каталог (`/inventory.html`) | 0 | 26 | 1 |
+| Login (`/`) | 0 | 18 | 0 |
+| Catalog (`/inventory.html`) | 0 | 26 | 1 |
 
-Автоматический аудит не нашёл нарушений. Один `incomplete` — это случай, когда axe
-не может однозначно решить, есть ли проблема, и требует ручной проверки.
+The automated audit found no violations. One `incomplete` result means axe cannot determine whether an issue exists and requires manual review.
 
-## Почему это важно
+## Why This Matters
 
-Запись **BUG-009** («нет ALT у изображений») была закрыта как **Not a Bug**:
-в DOM у товаров есть `alt="Sauce Labs Backpack"`, у кнопки меню — `alt="Open Menu"`.
-Без инструмента я бы оставил ложный баг в отчёте. Это хороший пример того,
-что визуальное наблюдение надо подтверждать.
+**BUG-009** ("images lack ALT") was closed as **Not a Bug**:
+the product images in the DOM have `alt="Sauce Labs Backpack"`, and the menu button has `alt="Open Menu"`.
+Without the tool, I would have left a false bug in the report. Visual observations must be verified.
 
-## Ограничения
+## Limitations
 
-axe-core ловит только автоматически определяемые проблемы (~30–40% нарушений WCAG).
-Он **не заменяет** ручную проверку с клавиатуры и скринридером:
-порядок фокуса, понятность сообщений об ошибках, работу с NVDA/VoiceOver нужно проверять вручную.
-Поэтому в чек-листе (`01_Test_Documentation/Checklist.md`) остаются отдельные пункты UI/UX.
+axe-core catches only automatically detectable issues (~30–40% of WCAG violations).
+It **does not replace** manual keyboard and screen reader testing:
+focus order, understandable error messages, and NVDA/VoiceOver behavior need manual checks.
+The checklist (`01_Test_Documentation/Checklist.md`) therefore retains separate UI/UX items.

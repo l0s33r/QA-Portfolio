@@ -1,29 +1,29 @@
-# Нагрузочное тестирование (Locust)
+# Performance Testing (Locust)
 
-## Файлы
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `locustfile.py` | Сценарии нагрузки для Restful-Booker API |
-| `Performance_Test_Plan.md` | План: цели, NFR, модели нагрузки, метрики |
+| `locustfile.py` | Load scenarios for the Restful-Booker API |
+| `Performance_Test_Plan.md` | Plan: goals, NFRs, workload models, metrics |
 
-## Установка
+## Installation
 
 ```bash
 pip install locust
 ```
 
-## Запуск
+## Execution
 
-### С веб-интерфейсом
+### With the Web Interface
 
 ```bash
 locust -f locustfile.py --host=https://restful-booker.herokuapp.com
 ```
 
-Открыть http://localhost:8089, указать количество пользователей и скорость наращивания.
+Open http://localhost:8089 and specify the number of users and the spawn rate.
 
-### В headless-режиме (для CI / отчёта)
+### Headless Mode (CI / Reporting)
 
 ```bash
 locust -f locustfile.py \
@@ -36,42 +36,41 @@ locust -f locustfile.py \
   --csv results
 ```
 
-## Сценарии
+## Scenarios
 
-| Метод / Endpoint | Вес | Проверка |
+| Method / Endpoint | Weight | Check |
 | :--- | :---: | :--- |
-| GET /booking | 3 | Статус 200, ответ — массив |
-| GET /booking/1 | 2 | Статус 200 или 404 |
-| POST /booking | 1 | Статус 200, есть `bookingid` и `booking` |
-| GET /ping | 1 | Доступность сервиса |
+| GET /booking | 3 | Status 200, response is an array |
+| GET /booking/1 | 2 | Status 200 or 404 |
+| POST /booking | 1 | Status 200, includes `bookingid` and `booking` |
+| GET /ping | 1 | Service availability |
 
-## Реальный прогон
+## Actual Run
 
-Выполнен headless-запуск: 10 ВП, скорость 2 ВП/с, длительность 30 с.
-Лог — `artifacts/locust-run.log`, HTML-отчёт — `artifacts/locust-report.html`,
-статистика — `artifacts/locust-results_stats.csv`.
+Headless execution: 10 virtual users (VUs), spawn rate 2 VUs/s, duration 30 s.
+Log: `artifacts/locust-run.log`; HTML report: `artifacts/locust-report.html`;
+statistics: `artifacts/locust-results_stats.csv`.
 
-| Сценарий | Запросов | Avg | p95* | Max | Отказов |
+| Scenario | Requests | Avg | p95* | Max | Failures |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| GET /booking | 63 | 343 мс | 330 мс | 667 мс | 0 |
-| POST /booking | 19 | 182 мс | 490 мс | 492 мс | 0 |
-| GET /booking/1 | 26 | 216 мс | 500 мс | 507 мс | 0 |
-| GET /ping | 15 | 216 мс | 600 мс | 601 мс | 0 |
-| **Итого** | **123** | **276 мс** | **500 мс** | **667 мс** | **0 (0%)** |
+| GET /booking | 63 | 343 ms | 330 ms | 667 ms | 0 |
+| POST /booking | 19 | 182 ms | 490 ms | 492 ms | 0 |
+| GET /booking/1 | 26 | 216 ms | 500 ms | 507 ms | 0 |
+| GET /ping | 15 | 216 ms | 600 ms | 601 ms | 0 |
+| **Total** | **123** | **276 ms** | **500 ms** | **667 ms** | **0 (0%)** |
 
-\* p95 в Locust приблизительный (округление по корзинам), поэтому в единичных строках он может отличаться от Max.
+\* Locust's p95 is approximate (bucket rounding), so it may differ from Max in individual rows.
 
-Пропускная способность — 4.23 req/s. Все NFR из плана соблюдены:
-p95 GET /booking = 330 мс (< 1000 мс), p95 POST /booking = 490 мс (< 1500 мс), отказов 0%.
+Throughput: 4.23 req/s. All NFRs from the plan are satisfied: p95 GET /booking = 330 ms (< 1000 ms), p95 POST /booking = 490 ms (< 1500 ms), failure rate 0%.
 
-> Небольшая нагрузка выбрана сознательно: это публичный демо-сервер, который используют другие люди.
-> Для настоящего стресс-теста (50–100 ВП) нужен собственный экземпляр API.
+> The light load was selected deliberately: this is a public demo server shared by other users.
+> A genuine stress test (50–100 VUs) requires a private API instance.
 
-## Какие навыки продемонстрированы
+## Demonstrated Skills
 
-- Моделирование нагрузки (`HttpUser`, `task`, `wait_time`).
-- Веса сценариев и реалистичный think time.
-- Кастомные проверки ответа через `catch_response=True` / `response.failure()`.
-- Проверка структуры JSON под нагрузкой, а не только статус-кода.
-- Понимание метрик: avg, p95/p99, RPS, failure rate, concurrency.
-- Headless-запуск и генерация HTML/CSV-отчётов.
+- Load modeling (`HttpUser`, `task`, `wait_time`).
+- Scenario weights and realistic think time.
+- Custom response checks using `catch_response=True` / `response.failure()`.
+- Checking JSON structure under load, not just the status code.
+- Understanding metrics: avg, p95/p99, RPS, failure rate, concurrency.
+- Headless execution and HTML/CSV report generation.

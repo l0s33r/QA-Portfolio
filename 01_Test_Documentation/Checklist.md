@@ -1,169 +1,169 @@
-# Чек-лист тестирования веб-приложения (демо-магазин)
+# Web Application Testing Checklist (Demo Store)
 
-> Демо-приложение: [Sauce Demo](https://www.saucedemo.com) — интернет-магазин
-> с авторизацией, каталогом, корзиной и оформлением заказа.
+> Demo application: [Sauce Demo](https://www.saucedemo.com), an online store
+> with authentication, a catalog, a shopping cart, and checkout.
 
-## Мета-информация
+## Metadata
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| **Приложение** | Sauce Demo (https://www.saucedemo.com) |
-| **Версия / Build** | 1.0.0 (Sauce Labs Demo) |
-| **Окружения** | Windows 11 · macOS 14 · Android 14 · iOS 17 |
-| **Браузеры** | Chrome 120+, Firefox 121+, Safari 17, Edge 120 |
-| **Устройства** | Desktop 1920×1080 / 1366×768; Mobile 390×844 (iPhone 12/13) |
-| **Тип тестирования** | Smoke, Functional, UI/UX, Regression (выборочно) |
-| **Автор** | QA Engineer |
-| **Дата** | 30.11.2026 |
-| **Статус** | In Progress |
+| **Application** | Sauce Demo (https://www.saucedemo.com) |
+| **Version / Build** | 1.0.0 (Sauce Labs Demo) |
+| **Environments** | Windows 11 · macOS 14 · Android 14 · iOS 17 |
+| **Browsers** | Chrome 120+, Firefox 121+, Safari 17, Edge 120 |
+| **Devices** | Desktop 1920×1080 / 1366×768; Mobile 390×844 (iPhone 12/13) |
+| **Test Type** | Smoke, Functional, UI/UX, Regression (selective) |
+| **Author** | QA Engineer |
+| **Date** | 30.11.2026 |
+| **Status** | In Progress |
 
-## Условные обозначения
+## Legend
 
-| Символ | Значение |
+| Symbol | Meaning |
 | :--- | :--- |
-| ✅ Pass | Проверка пройдена |
-| ❌ Fail | Проверка провалена (заведён баг в `02_Bug_Reports`) |
-| ⚠️ Blocked | Проверка заблокирована |
-| ⏳ Not Run | Проверка не выполнялась |
+| ✅ Pass | Check passed |
+| ❌ Fail | Check failed (bug filed in `02_Bug_Reports`) |
+| ⚠️ Blocked | Check blocked |
+| ⏳ Not Run | Check not performed |
 
 ---
 
-## 1. Smoke-тесты (критический путь)
+## 1. Smoke Tests (Critical Path)
 
-| ID | Шаги | Ожидаемый результат | Статус |
+| ID | Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| SM-01 | Открыть https://www.saucedemo.com | Страница логина загружается, форма отображается | ✅ |
-| SM-02 | Авторизоваться под `standard_user / secret_sauce` | Переход на `/inventory.html`, виден заголовок «Products» | ✅ |
-| SM-03 | Добавить товар в корзину из каталога | На иконке корзины появился бейдж «1» | ✅ |
-| SM-04 | Перейти в корзину и нажать «Checkout» | Открылась страница оформления заказа | ✅ |
-| SM-05 | Заполнить форму (имя, фамилия, индекс) и «Continue» | Открылась страница обзора заказа с позициями | ✅ |
-| SM-06 | Нажать «Finish» | Показан экран «Thank you for your order!» | ✅ |
-| SM-07 | Выйти через меню («Logout») | Возврат на страницу логина, сессия завершена | ✅ |
+| SM-01 | Open https://www.saucedemo.com | Login page loads and the form is displayed | ✅ |
+| SM-02 | Log in as `standard_user / secret_sauce` | Navigate to `/inventory.html`; "Products" heading is visible | ✅ |
+| SM-03 | Add an item to the cart from the catalog | Cart icon displays badge "1" | ✅ |
+| SM-04 | Go to the cart and click "Checkout" | Checkout page opens | ✅ |
+| SM-05 | Complete the form (first name, last name, postal code) and click "Continue" | Order overview opens with items | ✅ |
+| SM-06 | Click "Finish" | "Thank you for your order!" screen is displayed | ✅ |
+| SM-07 | Log out via menu ("Logout") | Return to the login page; session ends | ✅ |
 
-**Итог Smoke:** 7/7 ✅ — критический путь работает.
+**Smoke result:** 7/7 ✅ — the critical path works.
 
 ---
 
-## 2. Авторизация
+## 2. Authentication
 
-| ID | Проверка | Шаги | Ожидаемый результат | Статус |
+| ID | Check | Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| LG-01 | Успешный вход (валидные данные) | `standard_user` + корректный пароль | Переход на `/inventory.html` | ✅ |
-| LG-02 | Неверный пароль | Валидный логин + неверный пароль | Ошибка «Username and password do not match…», пользователь остаётся на логине | ✅ |
-| LG-03 | Заблокированный пользователь | `locked_out_user / secret_sauce` | Ошибка «Sorry, this user has been locked out.» | ✅ |
-| LG-04 | Пустые поля | Нажать «Login» без ввода | Ошибка «Username is required» | ✅ |
-| LG-05 | Пустой пароль | Ввести логин, оставить пароль пустым | Ошибка «Password is required» | ✅ |
-| LG-06 | Регистр пароля | `standard_user` + `SECRET_SAUCE` | Ошибка «Username and password do not match…» | ✅ |
-| LG-07 | Лишние пробелы | Логин с пробелами до/после | Ошибка (пробелы не обрезаются) — спорное поведение | ⚠️ |
-| LG-08 | XSS/SQL-инъекция (базово) | Ввести `<script>alert(1)</script>` в поля | Значение интерпретируется как текст, без выполнения скриптов | ✅ |
-| LG-09 | Logout | Из меню выбрать «Logout» | Разрыв сессии, кнопка Back не возвращает в каталог | ✅ |
-| LG-10 | Неверный логин + корректный пароль | `wrong_user / secret_sauce` | Ошибка «Username and password do not match…» | ✅ |
+| LG-01 | Successful login (valid credentials) | `standard_user` + correct password | Navigate to `/inventory.html` | ✅ |
+| LG-02 | Incorrect password | Valid username + incorrect password | "Username and password do not match…" error; user remains on the login page | ✅ |
+| LG-03 | Locked user | `locked_out_user / secret_sauce` | "Sorry, this user has been locked out." error | ✅ |
+| LG-04 | Empty fields | Click "Login" without entering anything | "Username is required" error | ✅ |
+| LG-05 | Empty password | Enter username and leave password empty | "Password is required" error | ✅ |
+| LG-06 | Password case sensitivity | `standard_user` + `SECRET_SAUCE` | "Username and password do not match…" error | ✅ |
+| LG-07 | Extra whitespace | Username with leading/trailing whitespace | Error (whitespace is not trimmed) — questionable behavior | ⚠️ |
+| LG-08 | XSS/SQL injection (basic) | Enter `<script>alert(1)</script>` into the fields | Input is interpreted as text; scripts are not executed | ✅ |
+| LG-09 | Logout | Select "Logout" in the menu | Session ends; Back button does not return to the catalog | ✅ |
+| LG-10 | Incorrect username + correct password | `wrong_user / secret_sauce` | "Username and password do not match…" error | ✅ |
 
 ---
 
-## 3. Каталог / Инвентарь
+## 3. Catalog / Inventory
 
-| ID | Проверка | Шаги | Ожидаемый результат | Статус |
+| ID | Check | Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| CT-01 | Отображение товаров | Авторизоваться, открыть каталог | 6 карточек товаров: название, описание, цена, изображение, кнопка | ✅ |
-| CT-02 | Загрузка изображений | Проверить каждое изображение | Все изображения загружены (naturalWidth > 0) | ✅ |
-| CT-03 | Добавление в корзину | Нажать «Add to cart» у товара | Бейдж «1», кнопка меняется на «Remove» | ✅ |
-| CT-04 | Удаление из корзины | Нажать «Remove» | Бейдж исчезает, кнопка снова «Add to cart» | ✅ |
-| CT-05 | Сортировка A→Z (default) | Открыть каталог | Товары отсортированы по названию по алфавиту | ✅ |
-| CT-06 | Сортировка Z→A | Выбрать в селекторе | Товары отсортированы в обратном порядке | ✅ |
-| CT-07 | Сортировка по цене (low→high) | Выбрать «Price (low to high)» | Цены по возрастанию | ✅ |
-| CT-08 | Сортировка по цене (high→low) | Выбрать «Price (high to low)» | Цены по убыванию | ✅ |
-| CT-09 | Карточка товара | Кликнуть по названию | Открылась страница товара, данные совпадают с каталогом | ✅ |
-| CT-10 | Кнопка «Back to products» | С карточки товара нажать «Back» | Возврат в каталог | ✅ |
-| CT-11 | Меню (бургер) | Открыть меню | Пункты: All Items, About, Logout, Reset App State | ✅ |
-| CT-12 | Reset App State | Добавить товары, нажать «Reset App State» | Корзина очищается, каталог в исходном состоянии | ✅ |
+| CT-01 | Product display | Log in and open the catalog | 6 product cards: name, description, price, image, button | ✅ |
+| CT-02 | Image loading | Check each image | All images loaded (naturalWidth > 0) | ✅ |
+| CT-03 | Add to cart | Click "Add to cart" for a product | Badge "1"; button changes to "Remove" | ✅ |
+| CT-04 | Remove from cart | Click "Remove" | Badge disappears; button changes back to "Add to cart" | ✅ |
+| CT-05 | Sort A→Z (default) | Open the catalog | Products are sorted alphabetically by name | ✅ |
+| CT-06 | Sort Z→A | Select this option | Products are sorted in reverse order | ✅ |
+| CT-07 | Sort by price (low→high) | Select "Price (low to high)" | Prices in ascending order | ✅ |
+| CT-08 | Sort by price (high→low) | Select "Price (high to low)" | Prices in descending order | ✅ |
+| CT-09 | Product detail | Click the product name | Product page opens; data matches the catalog | ✅ |
+| CT-10 | "Back to products" button | Click "Back" from the product page | Return to the catalog | ✅ |
+| CT-11 | Hamburger menu | Open the menu | Options: All Items, About, Logout, Reset App State | ✅ |
+| CT-12 | Reset App State | Add products, click "Reset App State" | Cart clears; catalog returns to its initial state | ✅ |
 
 ---
 
-## 4. Корзина
+## 4. Cart
 
-| ID | Проверка | Шаги | Ожидаемый результат | Статус |
+| ID | Check | Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| CR-01 | Пустая корзина | Перейти в корзину без товаров | Сообщение «Your cart is empty» (нет позиций), кнопка Checkout есть | ✅ |
-| CR-02 | Несколько товаров | Добавить 2–3 товара | В корзине все добавленные позиции, бейдж = количеству | ✅ |
-| CR-03 | Удаление и пересчёт | Удалить один товар из корзины | Позиция исчезает, количество и состав обновляются | ✅ |
-| CR-04 | Продолжить покупки | Нажать «Continue Shopping» | Возврат в каталог, корзина сохранена | ✅ |
-| CR-05 | Кнопка Checkout | Нажать «Checkout» с товарами | Переход к шагу оформления №1 | ✅ |
+| CR-01 | Empty cart | Open the cart without any products | "Your cart is empty" (no items); Checkout button is present | ✅ |
+| CR-02 | Multiple products | Add 2–3 products | Cart contains all added items; badge equals quantity | ✅ |
+| CR-03 | Remove and recalculate | Remove one item from the cart | Item disappears; quantity and contents update | ✅ |
+| CR-04 | Continue shopping | Click "Continue Shopping" | Return to the catalog; cart is preserved | ✅ |
+| CR-05 | Checkout button | Click "Checkout" with products in the cart | Navigate to checkout step 1 | ✅ |
 
 ---
 
-## 5. Оформление заказа (Checkout)
+## 5. Checkout
 
-| ID | Проверка | Шаги | Ожидаемый результат | Статус |
+| ID | Check | Steps | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| CH-01 | Happy path | Заполнить все поля, «Continue» → «Finish» | «Thank you for your order!», заказ завершён | ✅ |
-| CH-02 | Пустое имя | Оставить First Name пустым | Ошибка «Error: First Name is required» | ✅ |
-| CH-03 | Пустая фамилия | Оставить Last Name пустым | Ошибка «Error: Last Name is required» | ✅ |
-| CH-04 | Пустой индекс | Оставить Postal Code пустым | Ошибка «Error: Postal Code is required» | ✅ |
-| CH-05 | Нечисловой индекс | Ввести `abc` в Postal Code | ⚠️ Форма принимает буквы — потенциальный баг (см. BUG-006) | ❌ |
-| CH-06 | Корректность итога | Добавить товар за $29.99, проверить Total | Итого = цена + налог 8% ≈ $32.39 | ✅ |
-| CH-07 | Сумма без налога | Проверить Item total | Равен сумме товаров без налога | ✅ |
-| CH-08 | Отмена оформления | На шаге №2 нажать «Cancel» | Возврат в корзину без потери товаров | ✅ |
-| CH-09 | Кнопка «Back» на шаге №1 | Нажать «Back» | Возврат в корзину | ✅ |
-| CH-10 | Повторный заказ | Завершить заказ, снова открыть каталог | Корзина очищена, можно заказать снова | ✅ |
+| CH-01 | Happy path | Complete all fields, "Continue" → "Finish" | "Thank you for your order!"; order complete | ✅ |
+| CH-02 | Empty first name | Leave First Name empty | "Error: First Name is required" | ✅ |
+| CH-03 | Empty last name | Leave Last Name empty | "Error: Last Name is required" | ✅ |
+| CH-04 | Empty postal code | Leave Postal Code empty | "Error: Postal Code is required" | ✅ |
+| CH-05 | Non-numeric postal code | Enter `abc` in Postal Code | ⚠️ Form accepts letters — potential bug (see BUG-006) | ❌ |
+| CH-06 | Total accuracy | Add a $29.99 product and check Total | Total = price + 8% tax ≈ $32.39 | ✅ |
+| CH-07 | Pre-tax subtotal | Check Item total | Equals the sum of product prices before tax | ✅ |
+| CH-08 | Cancel checkout | Click "Cancel" at step 2 | Return to cart without losing products | ✅ |
+| CH-09 | "Back" button at step 1 | Click "Back" | Return to cart | ✅ |
+| CH-10 | Repeat order | Complete the order and reopen the catalog | Cart is cleared; another order can be placed | ✅ |
 
 ---
 
-## 6. UI/UX и адаптивность
+## 6. UI/UX and Responsiveness
 
-| ID | Проверка | Ожидаемый результат | Статус |
+| ID | Check | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| UI-01 | Вёрстка на Desktop 1920×1080 | Нет наложений, элементы на своих местах | ✅ |
-| UI-02 | Вёрстка на Desktop 1366×768 | Нет горизонтального скролла, контент читаем | ✅ |
-| UI-03 | Mobile 390×844 (iPhone 12/13) | Мобильная вёрстка без перекрытий, кнопки кликабельны | ✅ (см. `12_Mobile_Testing`) |
-| UI-04 | Тач-цели ≥ 44×44 px | Кнопки и ссылки достаточно велики | ✅ |
-| UI-05 | Контраст текста | Текст читается на фоне (контраст ≥ 4.5:1 для текста) | ✅ |
-| UI-06 | ALT-тексты изображений | У изображений товаров есть осмысленный ALT | ✅ (проверено axe-core, см. `11_Accessibility`) |
-| UI-07 | Состояния ссылок/кнопок | Hover/focus/disabled состояния различимы | ✅ |
-| UI-08 | Сообщения об ошибках | Ошибки видны, понятны, не «моргают» | ✅ |
-| UI-09 | Шрифты и размеры | Нет обрезанного текста, кегль ≥ 14px для основного текста | ✅ |
+| UI-01 | Desktop layout 1920×1080 | No overlap; elements in their expected positions | ✅ |
+| UI-02 | Desktop layout 1366×768 | No horizontal scrolling; content is readable | ✅ |
+| UI-03 | Mobile 390×844 (iPhone 12/13) | Mobile layout without overlaps; buttons can be tapped | ✅ (see `12_Mobile_Testing`) |
+| UI-04 | Touch targets ≥ 44×44 px | Buttons and links are large enough | ✅ |
+| UI-05 | Text contrast | Text is readable against the background (contrast ≥ 4.5:1 for text) | ✅ |
+| UI-06 | Image ALT text | Product images have meaningful ALT text | ✅ (verified using axe-core, see `11_Accessibility`) |
+| UI-07 | Link/button states | Hover/focus/disabled states are distinguishable | ✅ |
+| UI-08 | Error messages | Errors are visible, clear, and do not flicker | ✅ |
+| UI-09 | Fonts and sizes | No clipped text; body text ≥ 14px | ✅ |
 
 ---
 
-## 7. Граничные значения (Boundary Values)
+## 7. Boundary Values
 
-| ID | Параметр | Значения | Ожидаемый результат | Статус |
+| ID | Parameter | Values | Expected Result | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| BV-01 | Поле логина — min | 1 символ | Поле принимает значение (граница не задокументирована) | ✅ |
-| BV-02 | Поле логина — max | 254 символа | Поле принимает значение без ошибки | ✅ |
-| BV-03 | Поле логина — переполнение | 255+ символов | Приложение не падает, ошибка/усечение значения | ⚠️ |
-| BV-04 | Количество товаров | 0 / 1 / много в корзине | Бейдж корзины корректен (0 → бейдж скрыт) | ✅ |
-| BV-05 | Цена товара | $0.01 (минимальная ненулевая) | Расчёт итога корректен | ⏳ |
-| BV-06 | Налог 8% | Дробный итог (напр. $29.99 → $32.39) | Округление до центов корректно | ✅ |
-| BV-07 | Почтовый индекс | Пустое / числовое / нечисловое | Пустое — ошибка; нечисловое — вопрос к требованиям (BUG-006) | ❌ |
+| BV-01 | Username field — min | 1 character | Field accepts value (boundary is undocumented) | ✅ |
+| BV-02 | Username field — max | 254 characters | Field accepts value without error | ✅ |
+| BV-03 | Username field — overflow | 255+ characters | Application does not crash; error/truncation | ⚠️ |
+| BV-04 | Product quantity | 0 / 1 / many in cart | Cart badge is accurate (0 → badge hidden) | ✅ |
+| BV-05 | Product price | $0.01 (minimum nonzero) | Total is calculated correctly | ⏳ |
+| BV-06 | Tax 8% | Fractional total (e.g. $29.99 → $32.39) | Rounding to cents is correct | ✅ |
+| BV-07 | Postal code | Empty / numeric / non-numeric | Empty — error; non-numeric — requirements question (BUG-006) | ❌ |
 
 ---
 
-## 8. Совместимость и безопасность (базовая)
+## 8. Compatibility and Security (Basic)
 
-| ID | Проверка | Ожидаемый результат | Статус |
+| ID | Check | Expected Result | Status |
 | :--- | :--- | :--- | :--- |
-| CB-01 | HTTPS | Приложение доступно только по HTTPS | ✅ |
-| CB-02 | Redirect HTTP → HTTPS | Переход по http:// уводит на https:// | ✅ |
-| CB-03 | Cross-browser (Chrome/Firefox/Edge) | Основные сценарии работают одинаково | ⏳ |
-| CB-04 | Ввод без спец. символов в поиске | Нет спецсимволов — поиска в приложении нет, поле не предусмотрено | ⏳ |
-| CB-05 | Защита пароля | Пароль отображается точками (type=password) | ✅ |
-| CB-06 | Session после reload | После F5 в каталоге сессия сохраняется | ✅ |
+| CB-01 | HTTPS | Application is accessible only over HTTPS | ✅ |
+| CB-02 | Redirect HTTP → HTTPS | Visiting http:// redirects to https:// | ✅ |
+| CB-03 | Cross-browser (Chrome/Firefox/Edge) | Main scenarios work consistently | ⏳ |
+| CB-04 | Search input without special characters | No special characters — the application has no search field | ⏳ |
+| CB-05 | Password masking | Password is displayed as dots (type=password) | ✅ |
+| CB-06 | Session after reload | Session is preserved after F5 in the catalog | ✅ |
 
 ---
 
-## Итоги прогона
+## Test Run Results
 
-| Категория | Pass | Fail | Blocked | Not Run |
+| Category | Pass | Fail | Blocked | Not Run |
 | :--- | :---: | :---: | :---: | :---: |
 | Smoke | 7 | 0 | 0 | 0 |
-| Авторизация | 9 | 0 | 1 | 0 |
-| Каталог | 12 | 0 | 0 | 0 |
-| Корзина | 5 | 0 | 0 | 0 |
+| Authentication | 9 | 0 | 1 | 0 |
+| Catalog | 12 | 0 | 0 | 0 |
+| Cart | 5 | 0 | 0 | 0 |
 | Checkout | 9 | 1 | 0 | 0 |
 | UI/UX | 9 | 0 | 0 | 0 |
 | Boundary | 4 | 1 | 1 | 1 |
-| Совместимость | 4 | 0 | 0 | 2 |
-| **Итого** | **59** | **2** | **2** | **3** |
+| Compatibility | 4 | 0 | 0 | 2 |
+| **Total** | **59** | **2** | **2** | **3** |
 
-Обнаруженные дефекты оформлены в [`../02_Bug_Reports/Bug_Reports.md`](../02_Bug_Reports/Bug_Reports.md).
+Identified defects are documented in [`../02_Bug_Reports/Bug_Reports.md`](../02_Bug_Reports/Bug_Reports.md).

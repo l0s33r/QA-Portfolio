@@ -1,56 +1,56 @@
-# API-тестирование — инструкция
+# API Testing — Guide
 
-## Что здесь лежит
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `Demo_API.postman_collection.json` | Коллекция запросов с JS-ассертами и переменными |
-| `Demo_API.postman_environment.json` | Окружение с базовым URL и переменными |
-| `API_Test_Cases.md` | Описание тест-кейсов и результатов |
+| `Demo_API.postman_collection.json` | Request collection with JS assertions and variables |
+| `Demo_API.postman_environment.json` | Environment with base URL and variables |
+| `API_Test_Cases.md` | Test case descriptions and results |
 
-Объект тестирования: **Restful-Booker API** — https://restful-booker.herokuapp.com
+System under test: **Restful-Booker API** — https://restful-booker.herokuapp.com
 
-## Как импортировать в Postman
+## Import into Postman
 
-1. Открыть Postman → **Import** → **Upload Files**.
-2. Выбрать оба JSON-файла из этой папки.
-3. В правом верхнем углу выбрать окружение **Restful-Booker QA**.
-4. Открыть коллекцию **Restful-Booker API — QA Portfolio**.
+1. Open Postman → **Import** → **Upload Files**.
+2. Select both JSON files in this folder.
+3. Select the **Restful-Booker QA** environment in the upper-right corner.
+4. Open the **Restful-Booker API — QA Portfolio** collection.
 
-## Порядок запуска
+## Execution Order
 
-Запросы сгруппированы в 4 папки, и их следует запускать по порядку:
+Requests are grouped into four folders; run them in order:
 
-1. **01. Health & Auth** — `GET /ping`, `POST /auth` (сохраняет `token`).
-2. **02. Bookings — Read** — получение списка и конкретного бронирования (сохраняет `bookingId`).
-3. **03. Bookings — Create** — создание бронирования (обновляет `bookingId`).
-4. **04. Bookings — Update & Delete** — PUT / PATCH / DELETE и проверка удаления.
+1. **01. Health & Auth** — `GET /ping`, `POST /auth` (stores `token`).
+2. **02. Bookings — Read** — retrieve the list and a specific booking (stores `bookingId`).
+3. **03. Bookings — Create** — create a booking (updates `bookingId`).
+4. **04. Bookings — Update & Delete** — PUT / PATCH / DELETE and deletion verification.
 
-> Важно: `POST /auth` должен выполняться перед PUT/PATCH/DELETE — он наполняет переменную `token`.
+> Important: `POST /auth` must run before PUT/PATCH/DELETE because it populates the `token` variable.
 
-## Запуск из терминала (Newman)
+## Run from the Terminal (Newman)
 
 ```bash
-# Установка Newman
+# Install Newman
 npm install -g newman
 
-# Запуск коллекции с окружением
+# Run the collection with the environment
 newman run Demo_API.postman_collection.json \
   -e Demo_API.postman_environment.json \
   --reporters cli,json \
   --reporter-json-export results.json
 
-# С ограничением времени и выводом отчёта
+# With time limits and report output
 newman run Demo_API.postman_collection.json \
   -e Demo_API.postman_environment.json \
   --delay-request 200 \
   --timeout-script 5000
 ```
 
-## Реальный прогон Newman
+## Actual Newman Run
 
-Первый запуск: **31 assertion, 5 failed**. Второй (после правок): **32 assertions, 0 failed**.
-Логи обоих прогонов: `artifacts/newman-first-run.log` и `artifacts/newman-run.log`.
+First run: **31 assertion, 5 failed**. Second run (after fixes): **32 assertions, 0 failed**.
+Both run logs: `artifacts/newman-first-run.log` and `artifacts/newman-run.log`.
 
 ```
 ┌─────────────────────────┬────────────────────┬────────────────────┐
@@ -65,24 +65,22 @@ newman run Demo_API.postman_collection.json \
 average response time: 206ms [min: 167ms, max: 575ms]
 ```
 
-## Расхождения с ожидаемым контрактом (найдено в первом прогоне)
+## Discrepancies with the Expected Contract (Found in the First Run)
 
-| Ожидал | Факт | Как обработал |
+| Expected | Actual | Resolution |
 | :--- | :--- | :--- |
-| `/ping` < 500 мс | 510 мс — первый запрос после «холодного» старта | Порог 1000 мс; 500 мс оставил как «целевой», а не жёсткий |
-| `POST /auth` с неверным паролем → 403 | 200 + `{"reason":"Bad credentials"}` | Проверяю отсутствие `token` и наличие `reason`, статус не проверяю |
-| `GET /booking` → объекты с полями | Массив коротких объектов `{bookingid}` | Проверяю ID в списке, структуру — в детальном запросе |
-| `GET /booking/{id}` → ровно 6 ключей | `additionalneeds` может отсутствовать | Заменил `have.all.keys` на `include.all.keys` |
-| Фильтр `?firstname=Jim` → имена в ответе | Только ID | Добавил отдельный запрос, который берёт ID из фильтра и проверяет имя в карточке |
+| `/ping` < 500 ms | 510 ms — first request after a cold start | Threshold set to 1000 ms; 500 ms remains a target rather than a hard limit |
+| `POST /auth` with an incorrect password → 403 | 200 + `{"reason":"Bad credentials"}` | Check that `token` is absent and `reason` is present, without checking the status |
+| `GET /booking` → objects containing fields | Array of short objects `{bookingid}` | Check the IDs in the list and the structure in a detail request |
+| `GET /booking/{id}` → exactly six keys | `additionalneeds` may be absent | Replaced `have.all.keys` with `include.all.keys` |
+| Filter `?firstname=Jim` → names in the response | IDs only | Added a separate request that takes an ID from the filter and verifies the name in the detail response |
 
-Это хороший пример того, почему ассерты надо писать по фактическому контракту API,
-а не по «красивому» представлению из документации. Все правки внесены в коллекцию,
-поэтому повторный прогон зелёный.
+This illustrates why assertions must reflect the actual API contract rather than an idealized version of the documentation. All fixes are incorporated into the collection, so the second run succeeds.
 
-## Что демонстрирует коллекция
+## What the Collection Demonstrates
 
-- Проверка статус-кодов, времени отклика и структуры JSON.
-- Позитивные и негативные сценарии (403, 404, malformed JSON).
-- Передача данных между запросами через переменные (`bookingId`, `token`).
-- Авторизация через `Cookie` и pre-request скрипты.
-- Проверки целостности данных (эхо созданного объекта).
+- Status code, response time, and JSON structure checks.
+- Positive and negative scenarios (403, 404, malformed JSON).
+- Passing data between requests through variables (`bookingId`, `token`).
+- Authentication via `Cookie` and pre-request scripts.
+- Data integrity checks (echoed created object).

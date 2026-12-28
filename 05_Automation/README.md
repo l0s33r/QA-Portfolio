@@ -1,29 +1,29 @@
-# Автоматизация UI-тестов (Python + Pytest + Playwright)
+# UI Test Automation (Python + Pytest + Playwright)
 
-## Структура
+## Structure
 
 ```
 05_Automation/
-├── config.py              # Базовый URL и тестовые пользователи
-├── conftest.py            # Фикстуры: browser, page, login_page, logged_in_page
-├── pytest.ini             # Настройки и кастомные маркеры
-├── requirements.txt       # Зависимости
+├── config.py              # Base URL and test users
+├── conftest.py            # Fixtures: browser, page, login_page, logged_in_page
+├── pytest.ini             # Settings and custom markers
+├── requirements.txt       # Dependencies
 ├── pages/                 # Page Object Model
 │   ├── login_page.py
 │   ├── inventory_page.py
 │   ├── cart_page.py
 │   └── checkout_page.py
 └── tests/
-    ├── test_login.py      # Позитив/негатив, матрица валидации, logout
-    ├── test_inventory.py  # Отображение, сортировка, корзина-бейдж
-    ├── test_cart.py       # Состав корзины, удаление, навигация
-    └── test_checkout.py   # Happy path, обязательные поля, расчёты
+    ├── test_login.py      # Positive/negative cases, validation matrix, logout
+    ├── test_inventory.py  # Display, sorting, cart badge
+    ├── test_cart.py       # Cart contents, removal, navigation
+    └── test_checkout.py   # Happy path, required fields, calculations
 ```
 
-## Установка и запуск
+## Installation and Execution
 
 ```bash
-# 1. Виртуальное окружение
+# 1. Virtual environment
 python -m venv .venv
 
 # Windows
@@ -31,61 +31,59 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-# 2. Зависимости
+# 2. Dependencies
 pip install -r requirements.txt
 
-# 3. Браузер Playwright (один раз)
+# 3. Playwright browser (once)
 playwright install chromium
 
-# 4. Все тесты
+# 4. All tests
 pytest
 
-# 5. Только smoke
+# 5. Smoke tests only
 pytest -m smoke
 
-# 6. Конкретный файл / тест
+# 6. Specific file / test
 pytest tests/test_login.py -k "valid"
 
-# 7. Параллельно (если установлен pytest-xdist)
+# 7. In parallel (if pytest-xdist is installed)
 pytest -n auto
 ```
 
-## Маркеры
+## Markers
 
-| Маркер | Назначение |
+| Marker | Purpose |
 | :--- | :--- |
-| `smoke` | Критический путь: логин → каталог → корзина → заказ |
-| `regression` | Регрессионные проверки |
-| `negative` | Негативные сценарии и валидации |
-| `calculation` | Проверки сумм и налогов |
-| `ui` | Вёрстка и навигация |
+| `smoke` | Critical path: login → catalog → cart → order |
+| `regression` | Regression checks |
+| `negative` | Negative scenarios and validation |
+| `calculation` | Totals and tax checks |
+| `ui` | Layout and navigation |
 
-Пример запуска только негативных сценариев: `pytest -m negative`.
+To run only negative scenarios: `pytest -m negative`.
 
-## Что демонстрирует код
+## What the Code Demonstrates
 
-- **Page Object Model** — локаторы и действия вынесены в `pages/`, тесты читаемы. Выбрал его осознанно: когда верстка поменялась, правил только один файл.
-- **Фикстуры Pytest** — браузер на сессию, изолированный контекст на тест. Браузер на сессию ускоряет прогон, контекст на тест не даёт тестам делиться cookie и корзиной.
-- **Явные ожидания** (`expect`) вместо `sleep` — стабильность тестов.
-- **Параметризация** (`@pytest.mark.parametrize`) — матрица валидации без дублирования кода.
-- **Устойчивые локаторы** — там, где есть `data-test`, беру его; где нет, использую семантический селектор (см. разбор ниже).
-- **Проверки расчётов** — `pytest.approx` для денежных значений.
+- **Page Object Model** — locators and actions live in `pages/` and keep tests readable. I chose this deliberately: when the layout changed, I only had to edit one file.
+- **Pytest fixtures** — session-scoped browser and per-test isolated context. Sharing the browser accelerates execution while separate contexts prevent tests from sharing cookies and cart state.
+- **Explicit waits** (`expect`) instead of `sleep` improve test stability.
+- **Parametrization** (`@pytest.mark.parametrize`) creates a validation matrix without duplication.
+- **Stable locators** — use `data-test` where present, use a semantic selector otherwise (see the analysis below).
+- **Calculation checks** — `pytest.approx` for currency amounts.
 
-## Что не сработало сразу и как я починил
+## What Failed Initially and How I Fixed It
 
-Первый реальный прогон дал **4 failed / 22 passed**. Лог сохранён в `artifacts/pytest-first-run.log`,
-итоговый — в `artifacts/pytest-run.log` (26 passed).
+The first actual run produced **4 failed / 22 passed**. The log is saved in `artifacts/pytest-first-run.log`; the final log is in `artifacts/pytest-run.log` (26 passed).
 
-| Проблема | Причина | Что сделал |
+| Problem | Cause | Resolution |
 | :--- | :--- | :--- |
-| 3 теста сортировки падали с таймаутом 30 с | Ждал `[data-test="product_sort_container"]`, а у селектора на сайте нет этого атрибута | Перешёл на `select.product_sort_container` |
-| Тест карточки товара видел 6 элементов вместо одного | На странице товара скрытые карточки каталога остаются в DOM с тем же `data-test` | Взял `.inventory_details_name` из контейнера деталей |
-| Иногда assertion срабатывал на старой странице | SPA меняет URL асинхронно после клика | Добавил `wait_for_url("**/inventory-item.html?id=*")` |
+| 3 sorting tests timed out after 30 s | Waited for `[data-test="product_sort_container"]`, but the target site does not have this attribute | Switched to `select.product_sort_container` |
+| Product-detail test saw 6 elements instead of one | Hidden catalog cards remain in the DOM on the product page with the same `data-test` | Used `.inventory_details_name` from the details container |
+| An assertion sometimes ran on the old page | The SPA changes the URL asynchronously after a click | Added `wait_for_url("**/inventory-item.html?id=*")` |
 
-Вывод для себя: `data-test` — это хорошо, но нельзя считать, что он есть у всех элементов.
-Я теперь сначала смотрю реальный DOM через DevTools, а потом пишу локатор.
+Lesson learned: `data-test` is useful, but not every element has it. I now inspect the actual DOM in DevTools before writing a locator.
 
-## Пример результата
+## Example Result
 
 ```
 collected 26 items
@@ -99,5 +97,4 @@ tests/test_login.py::test_login_validation_matrix[case-sensitive-password] PASSE
 
 ## CI/CD
 
-Автотесты запускаются в GitHub Actions при изменениях в папке `05_Automation`
-и вручную (`workflow_dispatch`): см. `.github/workflows/automation-ci.yml` в корне репозитория.
+Automated tests run in GitHub Actions when files in `05_Automation` change and on manual dispatch (`workflow_dispatch`); see `.github/workflows/automation-ci.yml` in the repository root.

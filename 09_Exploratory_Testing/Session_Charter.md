@@ -1,56 +1,55 @@
-# Чартер эксплоративной сессии
+# Exploratory Session Charter
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| **Название** | Checkout и каталог: поиск скрытых расхождений |
-| **Время** | 45 минут (time-boxed) |
-| **Объект** | Sauce Demo, https://www.saucedemo.com |
-| **Окружение** | Chrome 120, Windows 11, desktop 1440×900 + mobile 390×844 |
-| **Тестовые данные** | `standard_user`, `problem_user`, `performance_glitch_user` |
-| **Кто проводит** | QA Engineer (Middle) |
+| **Title** | Checkout and catalog: identify hidden discrepancies |
+| **Time** | 45 minutes (time-boxed) |
+| **System Under Test** | Sauce Demo, https://www.saucedemo.com |
+| **Environment** | Chrome 120, Windows 11, desktop 1440×900 + mobile 390×844 |
+| **Test Data** | `standard_user`, `problem_user`, `performance_glitch_user` |
+| **Tester** | QA Engineer (Middle) |
 
-## Цель сессии
+## Session Goal
 
-Найти дефекты и несоответствия, которые не покрыты чек-листом и тест-кейсами,
-и зафиксировать их как отдельные находки или уточнения к требованиям.
+Find defects and discrepancies not covered by the checklist or test cases, and record them as distinct findings or requirements clarifications.
 
-## Область исследования
+## Exploration Scope
 
-- Каталог: сортировка, карточки, переходы, состояние DOM после навигации.
-- Корзина: пересчёт сумм, удаление, очистка состояния.
-- Checkout: валидации, расчёты, поведение при невалидных данных.
-- Разные типы пользователей (`problem_user`, `performance_glitch_user`).
+- Catalog: sorting, cards, navigation, DOM state after navigation.
+- Cart: recalculation of totals, item removal, state reset.
+- Checkout: validation, calculations, invalid data handling.
+- Different user types (`problem_user`, `performance_glitch_user`).
 
-## Вне области
+## Out of Scope
 
-- Нагрузочное тестирование (вынесено в `07_Performance_Testing`).
-- Полный WCAG-аудит (вынесен в `11_Accessibility`).
-- API (вынесено в `03_API_Testing`).
+- Performance testing (covered in `07_Performance_Testing`).
+- Full WCAG audit (covered in `11_Accessibility`).
+- API (covered in `03_API_Testing`).
 
-## Эвристики (SFDCPOTI)
+## Heuristics (SFDCPOTI)
 
-| Буква | Эвристика | Что смотрю |
+| Letter | Heuristic | What to Check |
 | :--- | :--- | :--- |
-| S | Structure | все ли элементы доступны, нет ли «битых» переходов |
-| F | Function | делает ли кнопка то, что обещает |
-| D | Data | невалидные и граничные значения в формах |
-| C | Configuration | разные браузеры и вьюпорты |
-| P | Platform | desktop / mobile |
-| I | Interoperability | корзина ↔ чекаут ↔ reset app state |
+| S | Structure | Whether all elements are available and navigation is intact |
+| F | Function | Whether every button does what it promises |
+| D | Data | Invalid values and boundaries in forms |
+| C | Configuration | Different browsers and viewports |
+| P | Platform | Desktop / mobile |
+| I | Interoperability | Cart ↔ checkout ↔ reset app state |
 
-## Правила фиксации
+## Recording Rules
 
-- Каждая находка — краткая заметка с шагами, временем и гипотезой.
-- Если находка подтверждена — оформляется баг-репорт по шаблону.
-- Если не подтвердилась — остаётся в заметках с пометкой `Not a Bug` (как BUG-009).
-- По окончании сессии — 10 минут на разбор и обновление чек-листа.
+- Record each finding briefly with steps, time, and a hypothesis.
+- If confirmed, file a bug report using the template.
+- If not confirmed, keep a note marked `Not a Bug` (like BUG-009).
+- After the session, spend 10 minutes reviewing findings and updating the checklist.
 
-## Таймбокс
+## Time-Box
 
-| Блок | Время |
+| Block | Time |
 | :--- | :---: |
-| Разогрев и проверка окружения | 5 мин |
-| Каталог и сортировка | 10 мин |
-| Корзина и чекаут | 15 мин |
-| Разные пользователи | 10 мин |
-| Разбор находок | 5 мин |
+| Warm-up and environment checks | 5 min |
+| Catalog and sorting | 10 min |
+| Cart and checkout | 15 min |
+| Different users | 10 min |
+| Review findings | 5 min |

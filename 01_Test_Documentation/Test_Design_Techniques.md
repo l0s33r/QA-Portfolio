@@ -1,205 +1,199 @@
-# Методы тест-дизайна (Test Design Techniques)
+# Test Design Techniques
 
-> Практическое применение классических техник тест-дизайна к демо-приложению.
-> Каждая техника иллюстрируется примером и ссылкой на конкретный тест-кейс.
+> Practical application of classic test design techniques to the demo application.
+> Each technique includes an example and a reference to a specific test case.
 
-## 1. Классы эквивалентности (Equivalence Partitioning)
+## 1. Equivalence Partitioning
 
-Идея: разбить множество входных данных на классы, внутри которых система ведёт себя одинаково. Тестируем по одному представителю от каждого класса.
+The idea is to divide input data into classes within which the system behaves identically. Test one representative of each class.
 
-### Пример: поле «Username» формы логина
+### Example: The Login Form's "Username" Field
 
-| Класс | Пример значения | Ожидаемое поведение |
+| Class | Example Value | Expected Behavior |
 | :--- | :--- | :--- |
-| Валидный зарегистрированный пользователь | `standard_user` | Успешный вход |
-| Заблокированный пользователь | `locked_out_user` | Сообщение о блокировке |
-| Несуществующий пользователь | `unknown_user` | Ошибка «не совпадают логин/пароль» |
-| Пустая строка | `` | Ошибка «Username is required» |
-| Специальные символы | `<script>alert(1)</script>` | Обрабатывается как текст, без выполнения |
+| Valid registered user | `standard_user` | Successful login |
+| Locked user | `locked_out_user` | Lockout message |
+| Nonexistent user | `unknown_user` | Username/password mismatch error |
+| Empty string | `` | "Username is required" error |
+| Special characters | `<script>alert(1)</script>` | Treated as text, not executed |
 
-### Пример: поле «Postal Code»
+### Example: The "Postal Code" Field
 
-| Класс | Пример | Ожидаемое поведение |
+| Class | Example | Expected Behavior |
 | :--- | :--- | :--- |
-| Валидный числовой индекс | `101000` | Форма принимает значение |
-| Пустое значение | `` | Ошибка «Postal Code is required» |
-| Нечисловое значение | `abc` | Ожидается ошибка валидации (см. BUG-006) |
-| Значение с пробелами | ` 101000 ` | Уточнить требование: обрезается или нет |
+| Valid numeric postal code | `101000` | Form accepts the value |
+| Empty value | `` | "Postal Code is required" error |
+| Non-numeric value | `abc` | Validation error expected (see BUG-006) |
+| Value with whitespace | ` 101000 ` | Clarify requirement: is it trimmed? |
 
-Связь с тест-кейсами: TC-01–TC-04, TC-10, TC-11.
+Related test cases: TC-01–TC-04, TC-10, TC-11.
 
 ---
 
-## 2. Анализ граничных значений (Boundary Value Analysis)
+## 2. Boundary Value Analysis
 
-Идея: дефекты чаще возникают на границах допустимого диапазона. Тестируем минимальное, минимальное+1, максимальное, максимальное-1, выход за границу.
+The idea is that defects often occur at the boundaries of the valid range. Test the minimum, minimum+1, maximum, maximum-1, and values outside the range.
 
-### Пример: длина поля «Username»
+### Example: Length of the "Username" Field
 
-| Точка | Значение | Ожидаемый результат |
+| Point | Value | Expected Result |
 | :--- | :--- | :--- |
-| min | 1 символ | Принимается |
-| min + 1 | 2 символа | Принимается |
-| типичное | `standard_user` (14) | Принимается |
-| max | 254 символа | Принимается (если требование это допускает) |
-| max + 1 | 255 символов | Корректная ошибка/обрезание, без падения |
+| min | 1 character | Accepted |
+| min + 1 | 2 characters | Accepted |
+| typical | `standard_user` (14) | Accepted |
+| max | 254 characters | Accepted (if the requirement permits it) |
+| max + 1 | 255 characters | Correct error/truncation; no crash |
 
-### Пример: расчёт налога
+### Example: Tax Calculation
 
-| Значение | Ожидаемый итог (цена × 1.08) |
+| Value | Expected Total (price × 1.08) |
 | :--- | :--- |
-| $0.01 (минимум) | $0.01 (округление) |
+| $0.01 (minimum) | $0.01 (rounding) |
 | $29.99 | $32.39 |
 | $49.99 | $53.99 |
 | $999.99 | $1,079.99 |
 
-Связь с тест-кейсами: TC-05, TC-12.
+Related test cases: TC-05, TC-12.
 
 ---
 
-## 3. Попарное тестирование (Pairwise / All-Pairs)
+## 3. Pairwise Testing (All-Pairs)
 
-Идея: большинство дефектов вызывается взаимодействием двух параметров, поэтому нет необходимости перебирать все комбинации (их число растёт экспоненциально).
+The idea is that most defects arise from interactions between two parameters, so there is no need to test every possible combination (which grows exponentially).
 
-### Пример: форма чекаута (3 параметра по 3 значения)
+### Example: Checkout Form (3 Parameters, 3 Values Each)
 
-Параметры:
-- **First Name:** валидное / пустое / с пробелами
-- **Last Name:** валидное / пустое / спецсимволы
-- **Postal Code:** валидное / пустое / нечисловое
+Parameters:
 
-Полный перебор = 3³ = 27 комбинаций. Pairwise-набор (покрывает все пары):
+- **First Name:** valid / empty / with whitespace
+- **Last Name:** valid / empty / special characters
+- **Postal Code:** valid / empty / non-numeric
+
+Exhaustive testing = 3³ = 27 combinations. Pairwise set (covers all pairs):
 
 | # | First Name | Last Name | Postal Code |
 | :--- | :--- | :--- | :--- |
-| 1 | валидное | валидное | валидное |
-| 2 | валидное | пустое | пустое |
-| 3 | валидное | спецсимволы | нечисловое |
-| 4 | пустое | валидное | пустое |
-| 5 | пустое | пустое | нечисловое |
-| 6 | с пробелами | спецсимволы | валидное |
+| 1 | valid | valid | valid |
+| 2 | valid | empty | empty |
+| 3 | valid | special characters | non-numeric |
+| 4 | empty | valid | empty |
+| 5 | empty | empty | non-numeric |
+| 6 | with whitespace | special characters | valid |
 
-6 тестов вместо 27 при сохранении покрытия пар.
+6 tests instead of 27 while retaining pair coverage.
 
 ---
 
-## 4. Таблица принятия решений (Decision Table)
+## 4. Decision Table
 
-Идея: описать комбинации условий и соответствующие им действия. Хорошо подходит для правил валидации и бизнес-логики.
+The idea is to describe combinations of conditions and their corresponding actions. It works well for validation rules and business logic.
 
-### Пример: вход в систему
+### Example: Login
 
-| Условие | R1 | R2 | R3 | R4 | R5 |
+| Condition | R1 | R2 | R3 | R4 | R5 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Логин введён | Да | Да | Да | Нет | Да |
-| Пароль введён | Да | Да | Да | Да | Нет |
-| Пользователь заблокирован | Нет | Нет | Да | — | — |
-| Данные совпадают | Да | Нет | Да | — | — |
-| **Действие** | | | | | |
-| Пустить в каталог | ✅ | ❌ | ❌ | ❌ | ❌ |
-| «Username is required» | | | | ✅ | |
-| «Password is required» | | | | | ✅ |
-| «This user has been locked out» | | | ✅ | | |
-| «Username and password do not match» | | ✅ | | | |
+| Username entered | Yes | Yes | Yes | No | Yes |
+| Password entered | Yes | Yes | Yes | Yes | No |
+| User locked | No | No | Yes | — | — |
+| Credentials match | Yes | No | Yes | — | — |
+| **Action** | | | | | |
+| Allow access to catalog | ✅ | ❌ | ❌ | ❌ | ❌ |
+| "Username is required" | | | | ✅ | |
+| "Password is required" | | | | | ✅ |
+| "This user has been locked out" | | | ✅ | | |
+| "Username and password do not match" | | ✅ | | | |
 
-Связь с тест-кейсами: TC-01–TC-04.
+Related test cases: TC-01–TC-04.
 
 ---
 
-## 5. Тестирование переходов состояний (State Transition Testing)
+## 5. State Transition Testing
 
-Идея: проверить корректность переходов между состояниями объекта и недопустимые переходы.
+The idea is to verify valid transitions between an object's states and check invalid transitions.
 
-### Пример: жизненный цикл заказа
+### Example: Order Lifecycle
 
 ```
-    [New] ──оплата──> [Paid] ──отгрузка──> [Shipped]
+    [New] ──payment──> [Paid] ──shipping──> [Shipped]
       │                  │
-      │ отмена           │ возврат
+      │ cancellation     │ refund
       ↓                  ↓
  [Cancelled]        [Refunded]
 ```
 
-| # | Из состояния | Событие | В состояние | Ожидаемый результат |
+| # | From State | Event | To State | Expected Result |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | New | Оплата успешна | Paid | Статус обновлён, заказ виден в выборке оплаченных |
-| 2 | Paid | Отгрузка | Shipped | Статус обновлён |
-| 3 | New | Отмена | Cancelled | Заказ отменён |
-| 4 | Paid | Возврат | Refunded | Деньги возвращены, статус обновлён |
-| 5 | Cancelled | Оплата (недопустимо) | — | Переход заблокирован |
+| 1 | New | Successful payment | Paid | Status updated; order appears among paid orders |
+| 2 | Paid | Shipping | Shipped | Status updated |
+| 3 | New | Cancellation | Cancelled | Order cancelled |
+| 4 | Paid | Refund | Refunded | Money refunded; status updated |
+| 5 | Cancelled | Payment (invalid) | — | Transition blocked |
 
-В демо-приложении статусы заказа недоступны для изменения через UI, поэтому проверка выполняется на уровне SQL (см. `04_SQL/Queries.sql`: запросы на расхождения статусов и оплат).
+In the demo application, order statuses cannot be changed through the UI, so the checks are performed at the SQL level (see `04_SQL/Queries.sql`: queries for mismatches between statuses and payments).
 
 ---
 
-## 6. Анализ «причина — следствие» (Cause-Effect Graphing)
+## 6. Cause-Effect Graphing
 
-Идея: построить граф логических связей между условиями (причинами) и результатами (следствиями), затем превратить его в таблицу решений.
+The idea is to build a graph of logical relationships between conditions (causes) and results (effects), then turn it into a decision table.
 
-### Пример: отображение ошибки в корзине
+### Example: Cart Error Display
 
-- **Причина A:** корзина пуста.
-- **Причина B:** пользователь авторизован.
-- **Следствие X:** отображается «Your cart is empty».
-- **Следствие Y:** доступна кнопка «Checkout».
+- **Cause A:** cart is empty.
+- **Cause B:** user is authenticated.
+- **Effect X:** "Your cart is empty" is displayed.
+- **Effect Y:** "Checkout" is available.
 
 | A | B | X | Y |
 | :---: | :---: | :---: | :---: |
-| Да | Да | ✅ | ❌ (или доступна, но ведёт к пустой форме — уточнить) |
-| Да | Нет | ❌ (редирект на логин) | ❌ |
-| Нет | Да | ❌ | ✅ |
+| Yes | Yes | ✅ | ❌ (or available but leads to an empty form — clarify) |
+| Yes | No | ❌ (redirect to login) | ❌ |
+| No | Yes | ❌ | ✅ |
 
 ---
 
-## 7. Интуитивные / эксплорэтивные техники (Exploratory Testing)
+## 7. Exploratory Testing
 
-Идея: структурированное исследование без сценариев, с фиксацией находок.
+The idea is structured investigation without scripted scenarios, with findings documented.
 
-### Эвристики для демо-приложения (SFDCPOTI — упрощённо)
+### Heuristics for the Demo Application (Simplified SFDCPOTI)
 
-| Буква | Эвристика | Пример проверки |
+| Letter | Heuristic | Example Check |
 | :--- | :--- | :--- |
-| **S** | Structure (Структура) | Все ли страницы/кнопки доступны, нет ли «битых» ссылок |
-| **F** | Function (Функция) | Делает ли кнопка именно то, что обещает |
-| **D** | Data (Данные) | Граничные и невалидные значения в формах |
-| **C** | Configuration (Конфигурация) | Разные браузеры/вьюпорты |
-| **P** | Platform (Платформа) | Windows vs macOS, desktop vs mobile |
-| **I** | Interoperability (Взаимодействие) | Корзина ↔ чекаут ↔ очистка состояния |
+| **S** | Structure | Are all pages/buttons accessible? Are there any broken links? |
+| **F** | Function | Does a button do exactly what it promises? |
+| **D** | Data | Boundary and invalid values in forms |
+| **C** | Configuration | Different browsers/viewports |
+| **P** | Platform | Windows vs macOS, desktop vs mobile |
+| **I** | Interoperability | Cart ↔ checkout ↔ reset state |
 
-**Результаты эксплоративного прогона** оформляются как баг-репорты (`02_Bug_Reports`) или уточнения в чек-лист.
+**Exploratory test results** are documented as bug reports (`02_Bug_Reports`) or checklist clarifications.
 
 ---
 
-## Сводка: какая техника где применена
+## Summary: Where Each Technique Is Used
 
-| Техника | Где применена |
+| Technique | Where Applied |
 | :--- | :--- |
-| Классы эквивалентности | TC-01–TC-04, TC-10, TC-11 |
-| Граничные значения | TC-05, TC-12 |
-| Попарное тестирование | Форма чекаута (таблица выше) |
-| Таблица решений | Логин (таблица выше) |
-| Переходы состояний | Статусы заказа (SQL-проверки) |
-| Причина-следствие | Корзина / сообщения об ошибках |
-| Эксплоративная | BUG-004, BUG-005, BUG-007, BUG-009 |
+| Equivalence partitioning | TC-01–TC-04, TC-10, TC-11 |
+| Boundary values | TC-05, TC-12 |
+| Pairwise testing | Checkout form (table above) |
+| Decision table | Login (table above) |
+| State transitions | Order statuses (SQL checks) |
+| Cause-effect | Cart / error messages |
+| Exploratory | BUG-004, BUG-005, BUG-007, BUG-009 |
 
-## Почему я выбрал именно эти техники
+## Why I Chose These Techniques
 
-Я не стал описывать все существующие методы подряд — взял те, которые реально пригодились
-на демо-приложении, и для каждого зафиксировал, где он дал результат:
+Rather than describing every available method, I chose the techniques that actually proved useful
+for the demo application and recorded where each produced results:
 
-- **Классы эквивалентности** — самый дешёвый способ сжать бесконечное множество вводимых
-  значений до 5–6 характерных проверок. На форме логина это дало сразу 4 бага/уточнения.
-- **Граничные значения** — подключил только там, где есть число или длина (логин, цена, налог).
-  Для текстовых полей без лимита применять BVA бессмысленно.
-- **Pairwise** — выбрал для чекаута специально: три поля по три значения дают 27 комбинаций,
-  а парами закрываются 6. Экономия времени заметная, покрытие — то же.
-- **Таблица решений** — единственный наглядный способ показать, почему «пустой логин»
-  и «неверный пароль» — разные ошибки.
-- **Переходы состояний** — пригодилось больше в SQL, чем в UI: статусы заказов в демо
-  через интерфейс не меняются, зато расхождения видны прямо в БД.
+- **Equivalence partitioning** — the cheapest way to reduce infinite potential inputs to 5–6 representative checks. For the login form, this immediately produced 4 bugs/clarifications.
+- **Boundary values** — used only where numbers or lengths matter (username, price, tax). BVA makes little sense for text fields without limits.
+- **Pairwise** — chosen specifically for checkout: three fields with three values generate 27 combinations, while 6 cover the pairs. Substantial time savings with the same pair coverage.
+- **Decision table** — the clearest way to show why "empty username" and "incorrect password" are different errors.
+- **State transitions** — more useful in SQL than in the UI: order statuses cannot be changed through the demo interface, but discrepancies are visible directly in the database.
 
-Что бы я добавил на реальном проекте: тайпинг-тестирование для форм с масками и
-метод попарного сравнения скриншотов для визуальной регрессии. В демо-приложении
-для этого нет стабильного baseline, поэтому я ограничился ручной проверкой адаптивности.
+What I would add to a real project: typing tests for masked forms and pairwise screenshot comparison for visual regression. The demo application has no stable baseline for these, so I limited the scope to manual responsive checks.
 
-> Если техника не помогла найти ни одного дефекта и не уточнила требование — я её не описывал.
+> If a technique neither found a defect nor clarified a requirement, I did not document it.

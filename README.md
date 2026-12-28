@@ -9,238 +9,246 @@
 ![Jira](https://img.shields.io/badge/Jira-0052CC?logo=jira&logoColor=white)
 ![Locust](https://img.shields.io/badge/Locust-22A3A5?logo=locust&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
-![CI status](https://img.shields.io/github/actions/workflow/status/devilnevecry/QA-Portfolio/automation-ci.yml?label=CI)
-![pre-commit status](https://img.shields.io/github/actions/workflow/status/devilnevecry/QA-Portfolio/pre-commit.yml?label=pre-commit)
+![CI status](https://img.shields.io/github/actions/workflow/status/l0s33r/QA-Portfolio/automation-ci.yml?label=CI)
+![pre-commit status](https://img.shields.io/github/actions/workflow/status/l0s33r/QA-Portfolio/pre-commit.yml?label=pre-commit)
 
-> Мои рабочие примеры: тест-дизайн и документация, баг-репорты, API-тесты, SQL, автоматизация UI, анализ логов и нагрузочное тестирование.
-> Спроектировал, автоматизировал и проверил всё сам — не просто «посмотрел вручную».
-
----
-
-## 🧠 Подход
-
-- **Фокус:** функциональное и API-тестирование, автоматизация на Python, проверка данных в БД, расследование инцидентов по логам.
-- **Методология:** тест-дизайн (классы эквивалентности, граничные значения, pairwise, таблицы решений), Agile / Scrum.
-- **Принцип:** сначала воспроизвожу баг и фиксирую его, потом пишу assertion. Все проверки в репозитории выверены реальными прогонами, а не только описаны на бумаге.
-- **Привычка:** держу лог первого неудачного прогона рядом с финальным. По нему видно, что пошло не так и как исправлено.
+> My practical examples cover test design and documentation, bug reports, API testing, SQL, UI automation, log analysis, and performance testing.
+> I designed, automated, and verified the work myself, rather than merely checking it manually.
 
 ---
 
-## 🛠 Feature Coverage (что я умею)
+## 🧠 Approach
 
-| Навык | Инструменты | Где посмотреть |
+- **Focus:** functional and API testing, Python automation, database verification, and incident investigation through logs.
+- **Methodology:** test design (equivalence partitioning, boundary values, pairwise testing, and decision tables), Agile / Scrum.
+- **Principle:** reproduce and document a bug before writing an assertion. The repository's checks are backed by actual runs, not only plans.
+- **Habit:** retain the initial failing run alongside the final one to show what went wrong and how it was fixed.
+
+---
+
+## 🛠 Feature Coverage
+
+| Skill | Tools | Evidence |
 | :--- | :--- | :--- |
-| **Тест-дизайн и документация** | Чек-листы, тест-кейсы, тест-план, BVA, pairwise | [01_Test_Documentation](./01_Test_Documentation) |
-| **Баг-трекинг** | Jira-стиль, Severity/Priority, шаги воспроизведения | [02_Bug_Reports](./02_Bug_Reports) |
-| **API-тестирование** | Postman, Newman, REST, JS-ассерты | [03_API_Testing](./03_API_Testing) |
-| **Работа с БД** | SQL: JOIN, GROUP BY/HAVING, подзапросы, CTE, window functions | [04_SQL](./04_SQL) |
-| **Автоматизация UI** | Python, Pytest, Playwright, Page Object Model | [05_Automation](./05_Automation) |
-| **Анализ логов** | Kibana, KQL, корреляция по `trace.id`, разбор инцидента | [06_Logs_Analysis](./06_Logs_Analysis) |
-| **Нагрузочное тестирование** | Locust, NFR, p95/p99, RPS | [07_Performance_Testing](./07_Performance_Testing) |
-| **BDD-спецификации** | Gherkin, Scenario Outline, tags | [08_BDD_Features](./08_BDD_Features) |
-| **Эксплоративное тестирование** | Чартер, эвристики SFDCPOTI, time-box | [09_Exploratory_Testing](./09_Exploratory_Testing) |
-| **Тестовые данные** | Python, детерминированный seed, SQL/JSON | [10_Test_Data](./10_Test_Data) |
-| **Доступность** | axe-core, WCAG 2.1 A/AA, Playwright | [11_Accessibility](./11_Accessibility) |
-| **Мобильное тестирование** | Device emulation, тап-сценарии, генератор профилей, Appium capabilities | [12_Mobile_Testing](./12_Mobile_Testing) |
-| **Отчётность и аналитика** | Test Summary, Defect Analysis, Traceability, живой дашборд | [Reports](./Reports) |
-| **Визуальные доказательства** | Реальные скрины 1920×1080 и 390×844 | [13_Evidence](./13_Evidence) |
+| **Test design and documentation** | Checklists, test cases, test plans, BVA, pairwise | [01_Test_Documentation](./01_Test_Documentation) |
+| **Bug tracking** | Jira-style reports, Severity/Priority, reproduction steps | [02_Bug_Reports](./02_Bug_Reports) |
+| **API testing** | Postman, Newman, REST, JS assertions | [03_API_Testing](./03_API_Testing) |
+| **Database testing** | SQL: JOIN, GROUP BY/HAVING, subqueries, CTEs, window functions | [04_SQL](./04_SQL) |
+| **UI automation** | Python, Pytest, Playwright, Page Object Model | [05_Automation](./05_Automation) |
+| **Log analysis** | Kibana, KQL, correlation by `trace.id`, incident investigation | [06_Logs_Analysis](./06_Logs_Analysis) |
+| **Performance testing** | Locust, NFRs, p95/p99, RPS | [07_Performance_Testing](./07_Performance_Testing) |
+| **BDD specifications** | Gherkin, Scenario Outline, tags | [08_BDD_Features](./08_BDD_Features) |
+| **Exploratory testing** | Charter, SFDCPOTI heuristics, time-box | [09_Exploratory_Testing](./09_Exploratory_Testing) |
+| **Test data** | Python, deterministic seed, SQL/JSON | [10_Test_Data](./10_Test_Data) |
+| **Accessibility** | axe-core, WCAG 2.1 A/AA, Playwright | [11_Accessibility](./11_Accessibility) |
+| **Mobile testing** | Device emulation, tap scenarios, profile generator, Appium capabilities | [12_Mobile_Testing](./12_Mobile_Testing) |
+| **Reporting and analytics** | Test Summary, Defect Analysis, Traceability, live dashboard | [Reports](./Reports) |
+| **Visual evidence** | Actual screenshots at 1920×1080 and 390×844 | [13_Evidence](./13_Evidence) |
 | **CI/CD** | GitHub Actions: UI + API + SQL + a11y + mobile | [.github/workflows](./.github/workflows) |
 
 ---
 
-## 🔁 Тестовый процесс (pipeline)
+## 🔁 Testing Pipeline
 
 ```mermaid
 flowchart TD
-    G["Цели и риски<br/>Test Plan · 01"] --> D["Тест-дизайн<br/>чек-лист, кейсы, BVA/pairwise · 01"]
-    D --> M["Ручные проверки и баги<br/>02 · exploratory 09"]
-    D --> A["Автоматизация по слоям"]
+    G["Goals and risks<br/>Test Plan · 01"] --> D["Test design<br/>checklists, cases, BVA/pairwise · 01"]
+    D --> M["Manual checks and bugs<br/>02 · exploratory 09"]
+    D --> A["Layered automation"]
     A --> API["API: Newman · 03"]
-    A --> SQL["Данные: SQL-проверки · 04"]
+    A --> SQL["Data: SQL checks · 04"]
     A --> UI["UI: Playwright + POM · 05"]
-    A --> LOG["Логи: Kibana/KQL · 06"]
-    A --> PERF["Нагрузка: Locust · 07"]
+    A --> LOG["Logs: Kibana/KQL · 06"]
+    A --> PERF["Load: Locust · 07"]
     A --> BDD["BDD: Gherkin · 08"]
-    A --> DATA["Тест-данные: генератор · 10"]
-    A --> A11Y["Доступность: axe · 11"]
-    A --> MOB["Мобильные: эмуляция · 12"]
-    M --> R["Отчётность<br/>Test Summary · Defect Analysis · Traceability · Reports/"]
+    A --> DATA["Test data: generator · 10"]
+    A --> A11Y["Accessibility: axe · 11"]
+    A --> MOB["Mobile: emulation · 12"]
+    M --> R["Reporting<br/>Test Summary · Defect Analysis · Traceability · Reports/"]
     API --> R
     SQL --> R
     UI --> R
     LOG --> R
     PERF --> R
     MOB --> R
-    R --> PG["GitHub Pages (план)<br/>dashboard.html + evidence"]
-    CI["GitHub Actions · 5 джобов<br/>push/PR по путям + weekly schedule пн 06:00 UTC"] -.-> A
+    R --> PG["GitHub Pages (planned)<br/>dashboard.html + evidence"]
+    CI["GitHub Actions · 5 jobs<br/>path-filtered push/PR + weekly schedule Mon 06:00 UTC"] -.-> A
     CI -.-> R
-    EV["Evidence: first-run и финальные логи,<br/>скриншоты 1920×1080 / 390×844 · 13"] -.-> R
+    EV["Evidence: first-run and final logs,<br/>screenshots 1920×1080 / 390×844 · 13"] -.-> R
 ```
 
-## 📂 Структура репозитория
+## 📂 Repository Structure
 
 ```text
 QA-Portfolio/
 ├── 01_Test_Documentation/
-│   ├── Checklist.md                 # Smoke, UI, авторизация, граничные значения (60+ проверок)
-│   ├── Test_Cases.md                # 14 детальных тест-кейсов + матрица покрытия требований
-│   ├── Test_Plan.md                 # Цели, стратегия, окружение, Entry/Exit criteria, риски
-│   └── Test_Design_Techniques.md    # 7 техник тест-дизайна с примерами
+│   ├── Checklist.md                 # Smoke, UI, authentication, boundary values (60+ checks)
+│   ├── Test_Cases.md                # 14 detailed cases + requirements coverage matrix
+│   ├── Test_Plan.md                 # Goals, strategy, environment, Entry/Exit criteria, risks
+│   └── Test_Design_Techniques.md    # 7 test design techniques with examples
 ├── 02_Bug_Reports/
-│   ├── Bug_Reports.md               # 9 багов в стиле Jira + матрица Severity × Priority
-│   └── Bug_Report_Template.md       # Переиспользуемый шаблон баг-репорта
+│   ├── Bug_Reports.md               # 9 Jira-style bugs + Severity × Priority matrix
+│   └── Bug_Report_Template.md       # Reusable bug report template
 ├── 03_API_Testing/
-│   ├── Demo_API.postman_collection.json  # 15 запросов, 32 ассерта, переменные и pre-request скрипты
-│   ├── Demo_API.postman_environment.json # Окружение для импорта
-│   ├── API_Test_Cases.md                 # 17 API-тест-кейсов
-│   ├── README.md                         # Импорт в Postman и запуск через Newman
+│   ├── Demo_API.postman_collection.json  # 15 requests, 32 assertions, variables and pre-request scripts
+│   ├── Demo_API.postman_environment.json # Importable environment
+│   ├── API_Test_Cases.md                 # 17 API test cases
+│   ├── README.md                         # Import into Postman and run via Newman
 │   └── artifacts/                        # newman-first-run.log (5 failed) + newman-run.log (0 failed)
 ├── 04_SQL/
-│   ├── schema.sql                   # 7 таблиц + тестовые данные с намеренными аномалиями
-│   ├── Queries.sql                  # 26 запросов: JOIN, агрегация, CTE, окна, data QA
-│   ├── run_checks.py                # Адаптация схемы под SQLite и прогон всех запросов
-│   ├── README.md                    # Модель данных, инструкция, примеры находок
-│   └── artifacts/query-results.log  # Реальный вывод 26 запросов
+│   ├── schema.sql                   # 7 tables + test data with deliberate anomalies
+│   ├── Queries.sql                  # 26 queries: JOIN, aggregation, CTEs, windows, data QA
+│   ├── run_checks.py                # Adapt schema to SQLite and run all queries
+│   ├── README.md                    # Data model, instructions, sample findings
+│   └── artifacts/query-results.log  # Actual output of 26 queries
 ├── 05_Automation/
-│   ├── config.py                    # Базовый URL, пользователи, вьюпорт
-│   ├── conftest.py                  # Фикстуры браузера и залогиненной страницы
-│   ├── pytest.ini                   # Маркеры и настройки
+│   ├── config.py                    # Base URL, users, viewport
+│   ├── conftest.py                  # Browser and authenticated-page fixtures
+│   ├── pytest.ini                   # Markers and configuration
 │   ├── requirements.txt
 │   ├── pages/                       # Page Object Model (login, inventory, cart, checkout)
-│   ├── tests/                       # 26 тестовых случаев (включая параметризацию)
-│   ├── README.md                    # Установка, запуск, маркеры, разбор падений
+│   ├── tests/                       # 26 test cases (including parametrization)
+│   ├── README.md                    # Installation, execution, markers, failure analysis
 │   └── artifacts/                   # pytest-first-run.log (4 failed) + pytest-run.log (26 passed)
 ├── 06_Logs_Analysis/
-│   ├── sample_logs.jsonl            # 27 обезличенных событий 4 microservices
-│   ├── Kibana_KQL_Examples.md       # 30+ KQL-запросов и правила алертов
-│   └── Log_Analysis_Report.md       # Разбор инцидента: пошагово, с гипотезой и рекомендациями
+│   ├── sample_logs.jsonl            # 27 anonymized events from 4 microservices
+│   ├── Kibana_KQL_Examples.md       # 30+ KQL queries and alerting rules
+│   └── Log_Analysis_Report.md       # Incident walkthrough, hypothesis, recommendations
 ├── 07_Performance_Testing/
-│   ├── locustfile.py                # 4 сценария с весами и кастомными проверками
-│   ├── Performance_Test_Plan.md     # NFR, модель нагрузки, метрики, критерии
-│   ├── README.md                    # Запуск в UI и headless-режиме
-│   └── artifacts/                   # locust-run.log, HTML-отчёт, stats.csv
+│   ├── locustfile.py                # 4 weighted scenarios with custom checks
+│   ├── Performance_Test_Plan.md     # NFRs, workload model, metrics, criteria
+│   ├── README.md                    # UI and headless execution
+│   └── artifacts/                   # locust-run.log, HTML report, stats.csv
 ├── 08_BDD_Features/
-│   ├── login.feature                # Вход, валидации, logout
-│   ├── cart.feature                 # Корзина и навигация
-│   ├── checkout.feature             # Оформление, расчёты, известный баг
-│   └── README.md                    # Связь сценариев с автотестами
+│   ├── login.feature                # Login, validation, logout
+│   ├── cart.feature                 # Cart and navigation
+│   ├── checkout.feature             # Checkout, calculations, known bug
+│   └── README.md                    # Scenario-to-automation mapping
 ├── 09_Exploratory_Testing/
-│   ├── Session_Charter.md           # Цель, область, эвристики, таймбокс
-│   ├── Session_Notes.md             # Хронология и находки реальной сессии
+│   ├── Session_Charter.md           # Goal, scope, heuristics, time-box
+│   ├── Session_Notes.md             # Timeline and findings from an actual session
 │   └── README.md
 ├── 10_Test_Data/
-│   ├── generate_data.py             # Детерминированный генератор (seed=42)
+│   ├── generate_data.py             # Deterministic generator (seed=42)
 │   ├── README.md
 │   └── artifacts/                   # generated-data.json + generated-inserts.sql
 ├── 11_Accessibility/
-│   ├── axe_check.py                 # axe-core 4.10.2 через Playwright
+│   ├── axe_check.py                 # axe-core 4.10.2 via Playwright
 │   ├── README.md
-│   └── artifacts/axe-results.json   # 0 violations на 2 страницах
+│   └── artifacts/axe-results.json   # 0 violations on 2 pages
 ├── 12_Mobile_Testing/
-│   ├── generate_mobile_data.py      # 5 профилей, 5 сетей, 4 локали, телефоны
-│   ├── Mobile_Checklist.md          # Вёрстка, тач, сценарии, сеть
-│   ├── Mobile_Test_Plan.md          # Эмуляция vs реальные устройства, метрики
-│   ├── Appium_Capabilities.md       # Конфиги для реальных iOS/Android
-│   ├── conftest.py / test_mobile.py # 8 тестов × 4 профиля (tap, landscape, checkout)
+│   ├── generate_mobile_data.py      # 5 profiles, 5 networks, 4 locales, phone numbers
+│   ├── Mobile_Checklist.md          # Layout, touch, scenarios, network
+│   ├── Mobile_Test_Plan.md          # Emulation vs real devices, metrics
+│   ├── Appium_Capabilities.md       # Configurations for real iOS/Android devices
+│   ├── conftest.py / test_mobile.py # 8 tests × 4 profiles (tap, landscape, checkout)
 │   ├── README.md
-│   └── artifacts/                   # mobile-test-data.json, два лога прогонов
+│   └── artifacts/                   # mobile-test-data.json, two run logs
 ├── 13_Evidence/
-│   ├── capture_evidence.py          # Съёмка реальных скринов 1920×1080 + 390×844
+│   ├── capture_evidence.py          # Capture actual screenshots at 1920×1080 + 390×844
 │   ├── README.md
-│   └── artifacts/                   # 9 PNG + capture-manifest.json
+│   └── artifacts/                   # 9 PNG files + capture-manifest.json
 ├── Reports/
-│   ├── Test_Summary_Report.md       # Итоги прогонов, метрики, Go с условиями
-│   ├── Defect_Analysis.md           # Распределение дефектов и приоритизация
-│   ├── Traceability_Matrix.md       # Требования ↔ тесты ↔ баги ↔ автотесты ↔ SQL
-│   ├── Working_Process.md           # Требования, команда, жизненный цикл бага
-│   ├── generate_dashboard.py        # Сбор метрик из логов
-│   ├── dashboard.html               # Живой дашборд с галереей скриншотов
-│   └── dashboard-data.json          # Машиночитаемые метрики
+│   ├── Test_Summary_Report.md       # Run outcomes, metrics, conditional Go
+│   ├── Defect_Analysis.md           # Defect distribution and prioritization
+│   ├── Traceability_Matrix.md       # Requirements ↔ tests ↔ bugs ↔ automation ↔ SQL
+│   ├── Working_Process.md           # Requirements, team, defect lifecycle
+│   ├── generate_dashboard.py        # Collect metrics from logs
+│   ├── dashboard.html               # Live dashboard with screenshot gallery
+│   └── dashboard-data.json          # Machine-readable metrics
 ├── .github/workflows/
-│   └── automation-ci.yml            # 5 джобов: UI, API, SQL, accessibility, mobile
+│   └── automation-ci.yml            # 5 jobs: UI, API, SQL, accessibility, mobile
 ├── LICENSE                          # MIT
 └── README.md
 ```
 
 ---
 
-## 🔍 Ключевые артефакты
+## 🔍 Key Artifacts
 
-### Тест-дизайн
-- Чек-лист из **60+ проверок** с разбивкой на Smoke, логин, каталог, корзину, чекаут, UI и граничные значения.
-- **14 тест-кейсов** с приоритетами, предусловиями, шагами и ожидаемыми результатами + матрица покрытия требований.
-- Тест-план с критериями входа/выхода и **7 методов тест-дизайна** с практическими примерами.
+### Test Design
 
-### Баг-репорты
-- **10 зарегистрированных находок**: 6 открытых (1 Major, 5 Minor) и 4 закрытые как **Not a Bug**: сумма в корзине, валидация логина, ALT-атрибуты и перекрытие на 390 px. Все четыре гипотезы опровергнуты замерами и скриншотами.
-- Для каждого — окружение, шаги, фактический/ожидаемый результат, воспроизводимость и workaround.
-- Матрица **Severity × Priority**, аналитика дефектов и шаблон нового бага.
+- A checklist of **60+ checks** organized into Smoke, login, catalog, cart, checkout, UI, and boundary values.
+- **14 test cases** with priorities, preconditions, steps, expected results, and a requirements coverage matrix.
+- A test plan with entry/exit criteria and **7 test design techniques** with practical examples.
+
+### Bug Reports
+
+- **10 recorded findings**: 6 open (1 Major, 5 Minor) and 4 closed as **Not a Bug**: cart total, login validation, ALT attributes, and overlap at 390 px. All four hypotheses were disproved by measurements and screenshots.
+- Each report includes the environment, steps, actual/expected result, reproducibility, and workaround.
+- A **Severity × Priority** matrix, defect analysis, and new bug report template.
 
 ### API
-- Коллекция Postman на 15 запросов: health check, авторизация, CRUD бронирований, негативные сценарии.
-- Проверки статус-кодов, времени отклика, структуры JSON и типов полей.
-- Передача `token`, `bookingId` и `filteredBookingId` между запросами; запуск через Newman.
-- В коллекции отражены **реальные расхождения с документацией**: `POST /auth` возвращает 200 при неверном пароле, список выдаёт только ID, `additionalneeds` необязателен.
+
+- A Postman collection of 15 requests: health check, authentication, booking CRUD, and negative scenarios.
+- Checks for status codes, response time, JSON structure, and field types.
+- Passes `token`, `bookingId`, and `filteredBookingId` between requests; runs via Newman.
+- The collection records **actual discrepancies with the documentation**: `POST /auth` returns 200 for an incorrect password, the list returns only IDs, and `additionalneeds` is optional.
 
 ### SQL
-- Схема из 7 таблиц с «грязными» данными: расхождение сумм, отменённый но оплаченный заказ, активный товар с нулевым остатком.
-- **26 запросов** находят эти аномалии: `JOIN`, `LEFT JOIN + IS NULL`, `GROUP BY/HAVING`, `IN/NOT EXISTS`, `ROW_NUMBER`, `RANK`, `CTE`, `UNION ALL`.
-- `run_checks.py` прогоняет их локально на SQLite и пишет реальный вывод в `artifacts/query-results.log`.
 
-### Автоматизация
-- **26 тестовых случаев** (с учётом параметризации) на Pytest + Playwright с Page Object Model.
-- Фикстуры браузера на сессию и изолированного контекста на тест; явные ожидания вместо `sleep`.
-- Маркеры (`smoke`, `negative`, `calculation`, `regression`, `ui`) и CI-пайплайн.
-- Первый прогон дал 4 падения; все причины и исправления описаны в `05_Automation/README.md`.
+- A seven-table schema containing deliberately dirty data: inconsistent totals, a canceled yet paid order, and an active product with zero stock.
+- **26 queries** detect these anomalies: `JOIN`, `LEFT JOIN + IS NULL`, `GROUP BY/HAVING`, `IN/NOT EXISTS`, `ROW_NUMBER`, `RANK`, `CTE`, `UNION ALL`.
+- `run_checks.py` runs them locally using SQLite and writes actual output to `artifacts/query-results.log`.
 
-### Логи и производительность
-- 30+ KQL-запросов: поиск 5xx, медленные запросы, трейсинг по `trace.id`, всплески 401.
-- Разбор инцидента: временная шкала, каскадный отказ `payments → orders → gateway`, гипотеза и 9 рекомендаций.
-- Locust: реальный прогон 10 ВП / 30 с: 123 запроса, 0 отказов, p95 500 мс, 4.23 req/s; HTML-отчёт в `artifacts/`.
+### Automation
 
-### BDD, эксплоратив и данные
-- 3 Gherkin-фичи (`login`, `cart`, `checkout`) с `Scenario Outline` и тегом `@known-bug`, связанные с автотестами.
-- Эксплоративная сессия по чартеру: эвристики SFDCPOTI, хронология находок, рефлексия и обновление чек-листа.
-- Генератор тестовых данных на stdlib с фиксированным seed: JSON для API и INSERT'ы для БД.
+- **26 test cases** (including parametrization) using Pytest + Playwright with the Page Object Model.
+- Session-scoped browser fixture and per-test isolated contexts; explicit waits instead of `sleep`.
+- Markers (`smoke`, `negative`, `calculation`, `regression`, `ui`) and a CI pipeline.
+- The first run had four failures; their causes and fixes are documented in `05_Automation/README.md`.
 
-### Доступность, мобильные и отчётность
-- axe-core 4.10.2: реальный аудит двух страниц, 0 violations; ложная находка BUG-009 закрыта как Not a Bug.
-- Мобильные: 5 профилей устройств, 4 реально прогонялись; тап-сценарии, смена ориентации, полный чекаут на мобиле.
-- Найден **BUG-010** (тач-цели 20 / 34 / 41 px вместо 44), а подозрение на перекрытие (**BUG-007**) опровергнуто замерами и закрыто как Not a Bug.
-- 12 xfail в мобильных тестах. Это не «скрытые падения»: у каждого указан BUG-010, и после исправления pytest даст XPASS.
-- **9 настоящих скриншотов** в 1920×1080 и 390×844: логин, каталог, корзина, обзор заказа с корректным итогом $10.79, принятый индекс `abc`, замер тач-цели 20×20 px.
-- `Reports/dashboard.html` сам собирает метрики из логов и показывает галерею доказательств.
-- `Reports/Test_Summary_Report.md` — метрики прогонов и вердикт **Go с условиями** с обоснованием.
-- `Reports/Defect_Analysis.md` — распределение дефектов, приоритизация исправлений.
-- `Reports/Traceability_Matrix.md` — требования ↔ тест-кейсы ↔ баги ↔ автотесты ↔ API ↔ SQL, плюс 5 честно описанных пробелов покрытия.
-- `Reports/Working_Process.md` — как я работаю с требованиями, разработчиком и дефектами.
-- `Reports/dashboard.html` — живой дашборд, который сам считает метрики из логов (`generate_dashboard.py`).
+### Logs and Performance
 
-### Реальные прогоны
+- 30+ KQL queries: finding 5xx responses, slow requests, tracing by `trace.id`, and 401 spikes.
+- Incident investigation: timeline, cascading failure `payments → orders → gateway`, hypothesis, and nine recommendations.
+- Locust: actual run with 10 virtual users for 30 s: 123 requests, zero failures, p95 500 ms, 4.23 req/s; HTML report in `artifacts/`.
 
-| Артефакт | Первый запуск | Итог |
+### BDD, Exploratory Testing, and Data
+
+- Three Gherkin features (`login`, `cart`, `checkout`) with `Scenario Outline` and `@known-bug` tags, mapped to automated tests.
+- Charter-based exploratory session: SFDCPOTI heuristics, timeline of findings, reflection, and checklist updates.
+- Standard-library test data generator with a fixed seed: JSON for the API and SQL INSERT statements for the database.
+
+### Accessibility, Mobile, and Reporting
+
+- axe-core 4.10.2: actual audit of two pages, 0 violations; false finding BUG-009 closed as Not a Bug.
+- Mobile: five device profiles, four actually exercised; tap scenarios, orientation changes, and complete mobile checkout.
+- Found **BUG-010** (touch targets of 20 / 34 / 41 px instead of 44); suspected overlap (**BUG-007**) was disproved by measurements and closed as Not a Bug.
+- Twelve mobile tests are marked xfail. These are not hidden failures: each references BUG-010, and pytest will produce XPASS after a fix.
+- **Nine actual screenshots** at 1920×1080 and 390×844: login, catalog, cart, order overview with correct $10.79 total, accepted postal code `abc`, and the 20×20 px touch target measurement.
+- `Reports/dashboard.html` collects metrics from logs and displays an evidence gallery.
+- `Reports/Test_Summary_Report.md` — run metrics and a justified **conditional Go** verdict.
+- `Reports/Defect_Analysis.md` — defect distribution and fix priorities.
+- `Reports/Traceability_Matrix.md` — requirements ↔ test cases ↔ bugs ↔ automation ↔ API ↔ SQL, plus five explicitly documented coverage gaps.
+- `Reports/Working_Process.md` — my approach to requirements, developers, and defects.
+- `Reports/dashboard.html` — a live dashboard generated from log metrics (`generate_dashboard.py`).
+
+### Actual Runs
+
+| Artifact | First run | Final result |
 | :--- | :--- | :--- |
 | Pytest | `pytest-first-run.log` — 4 failed, 22 passed | `pytest-run.log` — 26 passed |
 | Newman | `newman-first-run.log` — 5 failed, 31 assertion | `newman-run.log` — 0 failed, 32 assertion |
-| SQL | — | `query-results.log` — 26 запросов без ошибок |
-| Locust | — | 123 запроса, 0 отказов, p95 500 мс |
-| axe-core | — | 0 violations на 2 страницах |
-| Генератор данных | — | 10 клиентов, 10 товаров, 5 броней |
-| Мобильные тесты | `mobile-first-run.log` — 4 failed, 20 passed | `mobile-run.log` — 20 passed, 12 xfailed |
-| Генератор мобильных данных | — | 5 профилей, 5 сетей, 4 локали |
+| SQL | — | `query-results.log` — 26 queries without errors |
+| Locust | — | 123 requests, 0 failures, p95 500 ms |
+| axe-core | — | 0 violations on 2 pages |
+| Data generator | — | 10 customers, 10 products, 5 bookings |
+| Mobile tests | `mobile-first-run.log` — 4 failed, 20 passed | `mobile-run.log` — 20 passed, 12 xfailed |
+| Mobile data generator | — | 5 profiles, 5 networks, 4 locales |
 
-Оба первых лога оставлены намеренно. По ним видно, как выглядит настоящая отладка, а не только идеальный результат.
+Both initial logs are retained intentionally to demonstrate actual debugging, not only an ideal result.
 
 ---
 
-## 🚀 Быстрый старт
+## 🚀 Quick Start
 
 ```bash
-# 1. Клонирование
-git clone https://github.com/devilnevecry/QA-Portfolio.git
+# 1. Clone the repository
+git clone https://github.com/l0s33r/QA-Portfolio.git
 cd QA-Portfolio
 
-# 2. Автотесты
+# 2. Automated tests
 cd 05_Automation
 python -m venv .venv
 .venv\Scripts\activate          # Windows
@@ -248,18 +256,18 @@ pip install -r requirements.txt
 playwright install chromium
 pytest -m smoke
 
-# 3. API-тесты (Newman)
+# 3. API testing (Newman)
 npm install -g newman
 cd ../03_API_Testing
 newman run Demo_API.postman_collection.json \
   -e Demo_API.postman_environment.json
 
-# 4. Нагрузочное тестирование
+# 4. Performance testing
 cd ../07_Performance_Testing
 pip install locust
 locust -f locustfile.py --host=https://restful-booker.herokuapp.com
 
-# 5. SQL-проверки локально (без MySQL)
+# 5. Local SQL checks (without MySQL)
 cd ../04_SQL
 python run_checks.py > artifacts/query-results.log
 
@@ -267,16 +275,16 @@ python run_checks.py > artifacts/query-results.log
 cd ../11_Accessibility
 python axe_check.py
 
-# 7. Генерация тестовых данных
+# 7. Generate test data
 cd ../10_Test_Data
 python generate_data.py
 
-# 8. Мобильное тестирование
+# 8. Mobile testing
 cd ../12_Mobile_Testing
 python generate_mobile_data.py
 python -m pytest
 
-# 9. Скриншоты-доказательства и живой дашборд
+# 9. Screenshot evidence and live dashboard
 cd ../13_Evidence
 python capture_evidence.py
 cd ../Reports
@@ -285,124 +293,113 @@ python generate_dashboard.py
 
 ---
 
-## 🖼 Визуальные доказательства
+## 🖼 Visual Evidence
 
-Реальные скриншоты прогонов лежат в [13_Evidence](./13_Evidence/artifacts) вместе
-с манифестом захвата (`capture-manifest.json`). Избранное:
+Actual run screenshots are in [13_Evidence](./13_Evidence/artifacts) alongside the capture manifest (`capture-manifest.json`). Selected examples:
 
-| Каталог (desktop 1920×1080) | Чекаут после удаления товара (desktop) |
+| Catalog (desktop 1920×1080) | Checkout after removing an item (desktop) |
 |---|---|
-| ![Sauce Demo — каталог](13_Evidence/artifacts/03_catalog_1920x1080.png) | ![Sauce Demo — чекаут](13_Evidence/artifacts/05_checkout_after_remove_1920x1080.png) |
+| ![Sauce Demo — catalog](13_Evidence/artifacts/03_catalog_1920x1080.png) | ![Sauce Demo — checkout](13_Evidence/artifacts/05_checkout_after_remove_1920x1080.png) |
 
-| Каталог (mobile 390×844) | Цель нажатия ниже гайдлайна WCAG (mobile) |
+| Catalog (mobile 390×844) | Touch target below WCAG guidance (mobile) |
 |---|---|
-| <img src="13_Evidence/artifacts/08_mobile_catalog_390x844.png" width="300" alt="Sauce Demo — мобильный каталог"> | <img src="13_Evidence/artifacts/09_bug010_touch_target_390x844.png" width="300" alt="BUG-010 — маленькая цель нажатия"> |
+| <img src="13_Evidence/artifacts/08_mobile_catalog_390x844.png" width="300" alt="Sauce Demo — mobile catalog"> | <img src="13_Evidence/artifacts/09_bug010_touch_target_390x844.png" width="300" alt="BUG-010 — small touch target"> |
 
-Остальные кадры (login, валидация, корзина, завершение заказа, BUG-006) — в каталоге
-[13_Evidence/artifacts](./13_Evidence/artifacts), назначение каждого файла описано в его README.
+Additional screenshots (login, validation, cart, order completion, BUG-006) are in [13_Evidence/artifacts](./13_Evidence/artifacts). Each file is described in the section README.
 
-## 🚀 Публикация и расписание CI
+## 🚀 Publishing and CI Schedule
 
-- **GitHub Pages (план, пока не включено):** публиковать статику из `Reports/`
-  (`dashboard.html` + `dashboard-data.json`) и галерею `13_Evidence/artifacts`
-  отдельным Pages-workflow (артефакт только из этих каталогов, без секретов и исходников
-  тестов). После включения ссылка на живой дашборд появится здесь.
-- **Расписание CI:** `automation-ci.yml` запускается по push/PR затронутых путей
-  и еженедельно по расписанию (понедельник 06:00 UTC, `schedule.cron`),
-  чтобы бейджи и артефакты не протухали без изменений в коде.
-- **Dependabot-ветки:** на момент документации открыто 9 веток мажорных апдейтов
-  (GitHub Actions `checkout-7`, `setup-node-7`, `setup-python-7`, `upload-artifact-7`,
-  `cache-6` и pip-линейки `mypy`/`playwright`/`pytest`/`ruff`) плюс служебная
-  `agent/account1/portfolio-improvements`. Они не смержены намеренно: мажорные
-  бампы требуют отдельного прогона соответствующего workflow перед мержем.
+- **GitHub Pages (planned, not enabled yet):** publish static assets from `Reports/` (`dashboard.html` + `dashboard-data.json`) and the `13_Evidence/artifacts` gallery using a separate Pages workflow (artifact limited to those directories, without secrets or test source files). A link to the live dashboard will appear here after enabling it.
+- **CI schedule:** `automation-ci.yml` runs on push/PR for affected paths and weekly (Monday, 06:00 UTC, `schedule.cron`) to keep badges and artifacts fresh even without code changes.
+- **Dependabot branches:** at the time of documentation, nine major update branches were open (GitHub Actions `checkout-7`, `setup-node-7`, `setup-python-7`, `upload-artifact-7`, `cache-6`, and pip dependencies `mypy`/`playwright`/`pytest`/`ruff`), plus the service branch `agent/account1/portfolio-improvements`. They intentionally remain unmerged because major bumps need dedicated workflow runs before merging.
 
-## 💡 Лайфхаки и советы (чтобы не наступить на те же грабли)
+## 💡 Practical Tips
 
-Вот что я вынес из своего опыта, чтобы вы могли стартовать быстрее:
+Lessons from my experience that may help you get started faster:
 
-**1. Сначала смотрите в DevTools, потом пишите локатор**
-Не стоит угадывать, какой `data-test` или класс у элемента. Откройте DevTools, найдите элемент, посмотрите реальный DOM, и только потом пишите селектор в автотесте. Это сэкономит часы отладки таймаутов.
+**1. Inspect DevTools before writing a locator**
 
-**2. Держите первый неудачный лог рядом с финальным**
-Не удаляйте лог с ошибками после того, как починили тест. Первый лог показывает, что именно сломалось, а финальный — что починили. Это полезно и вам, и тому, кто будет читать код через полгода.
+Do not guess an element's `data-test` or class. Open DevTools, locate the element, inspect the actual DOM, and only then write the selector. This saves hours of timeout debugging.
 
-**3. Не храните пароли в коде**
-Вынесите учётные данные в переменные окружения (см. `.env.example`). Даже для демо-сайта — это хорошая привычка, которая спасёт от случайной утечки в публичный репозиторий.
+**2. Keep the first failing log next to the final one**
 
-**4. Используйте `xfail(strict=True)` для известных багов**
-Если баг известен, но не исправлен, помечайте тест как `xfail(strict=True)`. Как только разработчики починят баг, тест сам упадёт с `XPASS`, и вы поймёте, что можно снять метку. Это честнее, чем просто удалить тест или оставить его упавшим.
+Do not delete the error log after fixing a test. The first log shows what went wrong, and the final one shows the result of the fix. This helps both you and anyone reading the code months later.
 
-**5. Автоматизируйте проверку качества кода**
-Подключите `ruff` и `mypy` ещё до первого коммита. Лучше пусть CI ловит опечатку в имени переменной, чем ревьюер на код-ревью. Я добавил `pre-commit` и отдельный workflow, чтобы проверка происходила автоматически.
+**3. Do not store passwords in code**
 
-**6. Для начала достаточно эмуляции устройств**
-Не нужно сразу покупать реальные айфоны и андроиды. Playwright с эмуляцией устройств покрывает 80% мобильных сценариев. Реальные устройства через Appium подключайте только когда понадобится проверить жесты, биометрию или прерывания (звонок, уведомление).
+Move credentials into environment variables (see `.env.example`). Even for demo sites, this prevents accidental leaks to public repositories.
+
+**4. Use `xfail(strict=True)` for known bugs**
+
+When a known bug is not fixed yet, mark its test `xfail(strict=True)`. Once the developers fix the bug, the test will fail with `XPASS`, signaling that the marker can be removed. This is more transparent than deleting the test or leaving it failing.
+
+**5. Automate code quality checks**
+
+Set up `ruff` and `mypy` before the first commit. CI should catch a variable name typo before code review. I added `pre-commit` and a separate workflow to automate the checks.
+
+**6. Device emulation is sufficient to get started**
+
+You do not need to buy real iPhones and Android devices immediately. Playwright's device emulation covers most mobile scenarios. Add real devices via Appium when gesture, biometric, or interruption testing (calls, notifications) is required.
 
 ---
 
-## 📊 Цифры портфолио
+## 📊 Portfolio Metrics
 
-| Артефакт | Количество |
+| Artifact | Count |
 | :--- | :---: |
-| Проверок в чек-листе | 60+ |
-| Тест-кейсов | 14 |
-| Методов тест-дизайна | 7 |
-| Баг-репортов | 10 |
-| Postman-запросов | 15 |
-| API-тест-кейсов | 17 |
-| SQL-запросов | 26 |
-| Автотестов (с учётом параметризации) | 26 |
-| KQL-запросов | 30+ |
-| Locust-сценариев | 4 |
-| Gherkin-фич | 3 |
-| Эксплоративных сессий | 1 |
-| Сгенерированных записей данных | 25 |
-| Страниц в axe-аудите | 2 |
-| Отчётов в `Reports/` | 5 |
-| Скриншотов-доказательств | 9 |
-| Мобильных профилей | 5 |
-| Мобильных тестовых случаев | 32 (8 × 4 профиля) |
-| Джоб в GitHub Actions | 5 |
-| Проверка кода pre-commit | ruff |
-| Автообновление зависимостей | Dependabot (раз в неделю) |
+| Checklist checks | 60+ |
+| Test cases | 14 |
+| Test design techniques | 7 |
+| Bug reports | 10 |
+| Postman requests | 15 |
+| API test cases | 17 |
+| SQL queries | 26 |
+| Automated tests (including parametrization) | 26 |
+| KQL queries | 30+ |
+| Locust scenarios | 4 |
+| Gherkin features | 3 |
+| Exploratory sessions | 1 |
+| Generated data records | 25 |
+| Pages in axe audit | 2 |
+| Reports in `Reports/` | 5 |
+| Screenshot evidence | 9 |
+| Mobile profiles | 5 |
+| Mobile test cases | 32 (8 × 4 profiles) |
+| GitHub Actions jobs | 5 |
+| Pre-commit code checks | ruff |
+| Automated dependency updates | Dependabot (weekly) |
 
 ---
 
-## 🗂 Как читать ревьюеру
+## 🗂 Reviewer Guide
 
-| Вопрос | Где смотреть |
+| Question | Where to Look |
 | :--- | :--- |
-| Тест-кейсы и покрытие | `01_Test_Documentation/Test_Cases.md`, `01_Test_Documentation/Checklist.md` |
-| Баги и приоритеты | `02_Bug_Reports/Bug_Reports.md` |
-| API-тесты | `03_API_Testing/Demo_API.postman_collection.json`, `03_API_Testing/API_Test_Cases.md` |
-| SQL и аномалии данных | `04_SQL/Queries.sql`, `04_SQL/artifacts/query-results.log` |
-| UI-автотесты | `05_Automation/tests/`, `05_Automation/artifacts/pytest-run.log` |
-| Логи и инцидент | `06_Logs_Analysis/Log_Analysis_Report.md` |
-| Нагрузка | `07_Performance_Testing/locustfile.py`, `07_Performance_Testing/artifacts/` |
+| Test cases and coverage | `01_Test_Documentation/Test_Cases.md`, `01_Test_Documentation/Checklist.md` |
+| Bugs and priorities | `02_Bug_Reports/Bug_Reports.md` |
+| API tests | `03_API_Testing/Demo_API.postman_collection.json`, `03_API_Testing/API_Test_Cases.md` |
+| SQL and data anomalies | `04_SQL/Queries.sql`, `04_SQL/artifacts/query-results.log` |
+| UI automation | `05_Automation/tests/`, `05_Automation/artifacts/pytest-run.log` |
+| Logs and incident investigation | `06_Logs_Analysis/Log_Analysis_Report.md` |
+| Performance | `07_Performance_Testing/locustfile.py`, `07_Performance_Testing/artifacts/` |
 | BDD | `08_BDD_Features/*.feature` |
-| Доступность | `11_Accessibility/axe_check.py`, `11_Accessibility/artifacts/axe-results.json` |
-| Мобильные | `12_Mobile_Testing/test_mobile.py`, `12_Mobile_Testing/artifacts/mobile-run.log` |
-| Дашборд и метрики | `Reports/dashboard.html`, `Reports/Test_Summary_Report.md` |
-| Вердикт релиза | `Reports/Test_Summary_Report.md` (Go с условиями) |
-| Скриншоты-доказательства | `13_Evidence/artifacts/` |
-| Автопроверка кода | `.github/workflows/pre-commit.yml` |
-| Зависимости | `.github/dependabot.yml` |
+| Accessibility | `11_Accessibility/axe_check.py`, `11_Accessibility/artifacts/axe-results.json` |
+| Mobile | `12_Mobile_Testing/test_mobile.py`, `12_Mobile_Testing/artifacts/mobile-run.log` |
+| Dashboard and metrics | `Reports/dashboard.html`, `Reports/Test_Summary_Report.md` |
+| Release decision | `Reports/Test_Summary_Report.md` (conditional Go) |
+| Screenshot evidence | `13_Evidence/artifacts/` |
+| Automated code checks | `.github/workflows/pre-commit.yml` |
+| Dependencies | `.github/dependabot.yml` |
 
-Реальные логи первых и итоговых прогонов оставлены намеренно. По ним видно отладку, а не только идеальный результат.
-Учётные данные не хранятся в репозитории (см. `.env.example` и раздел «Безопасность»).
+Actual logs from the initial and final runs are retained intentionally. They show debugging rather than only an ideal result.
+Credentials are not stored in the repository (see `.env.example` and the Security section).
 
-## 📝 Примечание
+## 📝 Note
 
-Все данные в репозитории обезличены или взяты из открытых источников:
-демо-приложение [Sauce Demo](https://www.saucedemo.com), публичный API
-[Restful-Booker](https://restful-booker.herokuapp.com), синтетические логи и тестовая БД.
-Реальные коммерческие данные и учётные записи не используются.
+All data in the repository is anonymized or obtained from public sources: the [Sauce Demo](https://www.saucedemo.com) demo application, the public [Restful-Booker](https://restful-booker.herokuapp.com) API, synthetic logs, and a test database. No actual commercial data or accounts are used.
 
-## 🔐 Безопасность
+## 🔐 Security
 
-Реальные учётные данные не хранятся в репозитории. Пароль Sauce Demo и логины
-вынесены в переменные окружения со значениями по умолчанию (`05_Automation/config.py`,
-`11_Accessibility/axe_check.py`). Пример заполнения — в `.env.example`; файл `.env`
-добавлен в `.gitignore` и не коммитится.
+No real credentials are stored in the repository. The Sauce Demo password and usernames are read from environment variables with defaults (`05_Automation/config.py`, `11_Accessibility/axe_check.py`). See `.env.example` for sample configuration; `.env` is listed in `.gitignore` and is not committed.
 
-**Лицензия:** [MIT](./LICENSE), 2026.
+**License:** [MIT](./LICENSE), 2026.

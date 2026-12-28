@@ -1,24 +1,24 @@
-# Эксплоративное тестирование
+# Exploratory Testing
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `Session_Charter.md` | Чартер: цель, область, эвристики, таймбокс |
-| `Session_Notes.md` | Заметки реальной сессии: хронология, находки, рефлексия |
+| `Session_Charter.md` | Charter: goal, scope, heuristics, time-box |
+| `Session_Notes.md` | Notes from an actual session: timeline, findings, reflection |
 
-## Зачем это в портфолио
+## Purpose of This Portfolio Section
 
-Чек-листы и тест-кейсы показывают, как я тестирую **по плану**.
-Эксплоративная сессия показывает, как я работаю, когда плана нет:
-ставим гипотезу, проверяем её, отделяем баг продукта от бага теста и закрываем ложные находки.
+Checklists and test cases show how I test **according to a plan**.
+An exploratory session shows how I work when there is no plan:
+form a hypothesis, test it, distinguish a product defect from a test defect, and close false findings.
 
-В заметках есть два результата, которые нельзя получить из «идеального» набора тест-кейсов:
+The notes contain two outcomes that would not emerge from an idealized test case set:
 
-- нашёл и исправил **баги в самих автотестах** (локаторы);
-- **опроверг собственную гипотезу** про ALT-атрибуты и закрыл BUG-009 как Not a Bug.
+- I found and fixed **bugs in the automated tests themselves** (locators).
+- I **disproved my own hypothesis** about ALT attributes and closed BUG-009 as Not a Bug.
 
-## Как повторить
+## Reproduce the Session
 
-1. Прочитать чартер и понять границы (что тестируем, что — нет).
-2. Выставить таймер на 45 минут — эксплоратив без таймбокса превращается в хаос.
-3. Ведите заметки прямо во время сессии: время, действие, наблюдение.
-4. После сессии — 10 минут на классификацию находок и обновление чек-листа.
+1. Read the charter and understand the boundaries (what is in scope and what is not).
+2. Set a timer for 45 minutes; without time-boxing, exploratory testing can become unstructured.
+3. Keep notes during the session: time, action, observation.
+4. Afterward, spend 10 minutes classifying findings and updating the checklist.

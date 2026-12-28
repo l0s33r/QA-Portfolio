@@ -1,30 +1,30 @@
-# Отчёт по анализу логов: инцидент с оплатой заказов
+# Log Analysis Report: Order Payment Incident
 
-> Пример разбора инцидента по логам: поиск проблемы, корреляция по `trace.id`,
-> временная шкала, гипотеза корневой причины и рекомендации.
-> Данные: `sample_logs.jsonl` (27 событий, 2026-11-28 14:00–14:08 UTC).
+> Example of investigating an incident through logs: issue discovery, correlation by `trace.id`,
+> timeline, root cause hypothesis, and recommendations.
+> Data: `sample_logs.jsonl` (27 events, 2026-11-28 14:00–14:08 UTC).
 
-## 1. Краткое резюме
+## 1. Executive Summary
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| **Инцидент** | Ошибки 500 при оформлении заказа из-за таймаутов платежного сервиса |
-| **Окно** | 2026-11-28 14:03:02 – 14:05:12 UTC (~2 мин 10 с) |
-| **Затронутые сервисы** | `payments`, `orders`, `api-gateway` |
-| **Симптом для пользователя** | «Checkout failed», заказ не подтверждён |
-| **Количество 503 от payments** | 6 |
-| **Количество 500 от orders** | 5 |
-| **Приоритет расследования** | High (затрагивает оплату) |
+| **Incident** | 500 errors during checkout due to payment service timeouts |
+| **Window** | 2026-11-28 14:03:02 – 14:05:12 UTC (~2 min 10 sec) |
+| **Affected Services** | `payments`, `orders`, `api-gateway` |
+| **User-Facing Symptom** | "Checkout failed", order not confirmed |
+| **503 Responses from payments** | 6 |
+| **500 Responses from orders** | 5 |
+| **Investigation Priority** | High (affects payment) |
 
-## 2. Как был найден инцидент
+## 2. How the Incident Was Discovered
 
-### Шаг 1 — поиск серверных ошибок
+### Step 1 — Find Server Errors
 
 ```kql
 http.response.status_code >= 500 | stats count() by service.name
 ```
 
-Результат:
+Result:
 
 | service.name | count |
 | :--- | :---: |
@@ -32,7 +32,7 @@ http.response.status_code >= 500 | stats count() by service.name
 | orders | 5 |
 | api-gateway | 2 |
 
-### Шаг 2 — уточнение типа ошибки
+### Step 2 — Identify Error Types
 
 ```kql
 log.level : "ERROR" | stats count() by error.type
@@ -43,121 +43,104 @@ log.level : "ERROR" | stats count() by error.type
 | upstream_timeout | 6 |
 | downstream_error | 7 |
 
-Все 6 `upstream_timeout` приходили из `payments` с текстом
+All 6 `upstream_timeout` errors came from `payments` with the message
 `Payment provider timeout: upstream_connect_timeout`.
 
-### Шаг 3 — оценка времени отклика
+### Step 3 — Evaluate Response Times
 
 ```kql
 latency_ms > 1000 | stats avg(latency_ms), max(latency_ms) by service.name
 ```
 
-| Сервис | avg latency | max latency |
+| Service | avg latency | max latency |
 | :--- | :---: | :---: |
-| payments | 1564 мс | 1780 мс |
-| orders | 1606 мс | 1802 мс |
-| api-gateway | 1560 мс | 1560 мс |
+| payments | 1564 ms | 1780 ms |
+| orders | 1606 ms | 1802 ms |
+| api-gateway | 1560 ms | 1560 ms |
 
-## 3. Корреляция по `trace.id`
+## 3. Correlation by `trace.id`
 
-Ключевой приём — взять `trace.id` из первой ошибки и посмотреть все события с этим ID:
+The key technique is to take the `trace.id` from the first error and examine all events with that ID:
 
 ```kql
 trace.id : "9c1d2e7a03"
 ```
 
-| Время | Сервис | Статус | Сообщение |
+| Time | Service | Status | Message |
 | :--- | :--- | :---: | :--- |
 | 14:03:02.115 | payments | 503 | Payment provider timeout |
 | 14:03:02.118 | orders | 500 | Failed to confirm payment for order 1003 |
 | 14:03:02.120 | api-gateway | 500 | Upstream request failed |
 
-**Вывод:** один запрос пользователя проходит через три сервиса. Первичный сбой
-возник в `payments`; `orders` и `api-gateway` только передали ошибку дальше
-(каскадный отказ). Аналогичная цепочка повторяется для трейсов `9c1d2e7a04`, `...a05`, `...a06`, `...a07`.
+**Conclusion:** a single user request passes through three services. The primary failure occurred in
+`payments`; `orders` and `api-gateway` merely propagated it (cascading failure). The same chain repeats for traces `9c1d2e7a04`, `...a05`, `...a06`, `...a07`.
 
-Контрольный пример: трейс `e3b71c9901` в 14:03:19 завершился успешно (201, 220 мс),
-то есть проблема была временной, а не полным отказом провайдера.
+Control example: trace `e3b71c9901` at 14:03:19 succeeded (201, 220 ms), indicating an intermittent issue rather than a complete provider outage.
 
-## 4. Временная шкала
+## 4. Timeline
 
-| Время (UTC) | Событие |
+| Time (UTC) | Event |
 | :--- | :--- |
-| 14:00–14:02 | Система работает штатно: 200/201, задержки 38–310 мс |
-| 14:01:12–14:01:14 | Всплеск 401 на логине (`unknown@example.com`) — отдельный эпизод, не связан с оплатой |
-| **14:03:02** | Первый `upstream_timeout` в payments → 500 в orders и gateway |
-| 14:03:05–14:04:11 | Ещё 5 таймаутов платежей, заказы 1004–1006 не подтверждены |
-| 14:03:19 | Успешный платёж — нестабильность, а не полный даунтайм |
-| 14:04:02–14:04:04 | Медленные GET `/api/v1/orders` (3200 и 4100 мс) — вероятно, накопление очереди |
-| 14:05:12 | Последний таймаут |
-| 14:06:01 | Первый успешный платёж после инцидента |
-| 14:06–14:08 | Система восстановилась, задержки 44–245 мс |
+| 14:00–14:02 | Normal operation: 200/201, latency 38–310 ms |
+| 14:01:12–14:01:14 | Spike in login 401 errors (`unknown@example.com`) — separate incident, unrelated to payments |
+| **14:03:02** | First `upstream_timeout` in payments → 500 in orders and gateway |
+| 14:03:05–14:04:11 | 5 more payment timeouts; orders 1004–1006 not confirmed |
+| 14:03:19 | Successful payment — instability, not complete downtime |
+| 14:04:02–14:04:04 | Slow GET `/api/v1/orders` (3200 and 4100 ms) — likely queue buildup |
+| 14:05:12 | Last timeout |
+| 14:06:01 | First successful payment after the incident |
+| 14:06–14:08 | System recovered; latency 44–245 ms |
 
-## 5. Гипотеза корневой причины
+## 5. Root Cause Hypothesis
 
-1. Внешний платёжный провайдер начал отвечать с задержкой > 1.5 с.
-2. Клиент `payments` имеет таймаут ~1.5 с и не использует retry → возвращает 503.
-3. Сервис `orders` не обрабатывает 503 от платежей и отдаёт 500 пользователю.
-4. `api-gateway` пробрасывает 500 без понятного сообщения.
-5. Часть запросов к `orders` копит очередь → задержки до 4.1 с.
+1. The external payment provider began responding with a delay > 1.5 sec.
+2. The `payments` client has a timeout of ~1.5 sec and does not retry → returns 503.
+3. The `orders` service does not handle 503 from payments and returns 500 to the user.
+4. `api-gateway` forwards 500 without a meaningful message.
+5. Some requests to `orders` accumulate in the queue → latency up to 4.1 sec.
 
-**Дополнительный факт:** всплеск 401 в 14:01 не имеет общего `trace.id` с платёжными ошибками —
-это независимый эпизод (возможный перебор паролей), его нужно расследовать отдельно.
+**Additional fact:** the 401 spike at 14:01 shares no `trace.id` with payment errors. It is a separate incident (possible password guessing) and should be investigated separately.
 
-## 6. Влияние на пользователей и данные
+## 6. User and Data Impact
 
-- Заказы 1003, 1004, 1006 остались неподтверждёнными — пользователи видели ошибку оформления.
-- Часть заказов может остаться в статусе `new` без платежа — см. SQL-проверку
-  `04_SQL/Queries.sql`, запрос 2.3 (заказ без оплаты).
-- Связанные дефекты:
-  - `BUG-006` — почтовый индекс принимает буквы, данные заказа могут быть невалидными;
-  - `BUG-008` — медленный чекаут (> 5 с) без индикатора загрузки.
-- Отдельно проверенная гипотеза: `BUG-001` (расхождение сумм) закрыт как Not a Bug —
-  скриншот обзора показывает корректный пересчёт $10.79.
+- Orders 1003, 1004, and 1006 remained unconfirmed; users saw checkout errors.
+- Some orders may remain in status `new` without payment. See the SQL check in
+  `04_SQL/Queries.sql`, query 2.3 (order without payment).
+- Related defects:
+  - `BUG-006` — postal code accepts letters; order data may be invalid.
+  - `BUG-008` — slow checkout (> 5 sec) with no loading indicator.
+- Separately verified hypothesis: `BUG-001` (total discrepancy) was closed as Not a Bug; the order overview screenshot shows the correct $10.79 recalculation.
 
-## 7. Рекомендации
+## 7. Recommendations
 
-### Немедленные (fix)
+### Immediate (Fix)
 
-1. Добавить retry с экспоненциальной задержкой для вызовов платёжного провайдера
-   (2–3 попытки) и Circuit Breaker.
-2. В `orders` явно обрабатывать 503 от `payments`: возвращать понятный ответ
-   и не создавать заказ в статусе `paid`.
-3. Добавить индикатор загрузки на чекауте (связано с `BUG-008`).
+1. Add retry with exponential backoff to calls to the payment provider (2–3 attempts) and a Circuit Breaker.
+2. Explicitly handle 503 responses from `payments` in `orders`: return a clear response and avoid creating an order in status `paid`.
+3. Add a loading indicator to checkout (related to `BUG-008`).
 
-### Мониторинг (detect)
+### Monitoring (Detect)
 
-4. Алерт на `error.type : "upstream_timeout"` — порог > 3 за 5 минут.
-5. Алерт на `url.path : "/api/v1/checkout" and latency_ms > 3000`.
-6. Дашборд: доля 5xx по сервисам + p95 latency по `service.name`.
+4. Alert on `error.type : "upstream_timeout"` — threshold > 3 in 5 minutes.
+5. Alert on `url.path : "/api/v1/checkout" and latency_ms > 3000`.
+6. Dashboard: 5xx rate by service + p95 latency by `service.name`.
 
-### Процессные (prevent)
+### Process (Prevent)
 
-7. Добавить в регрессию негативный сценарий «платёжный провайдер недоступен»
-   (в автотестах — мок 503, см. `05_Automation/` как основу).
-8. Добавить SQL-проверку целостности «оплаченный заказ без платежа» в ночной прогон
-   (запрос 7.1 / 2.3 в `04_SQL/Queries.sql`).
-9. Завести отдельный тикет на всплеск 401 (возможный брутфорс).
+7. Add a negative regression scenario for "payment provider unavailable" (mock 503 in automated tests; see `05_Automation/` for a starting point).
+8. Include a SQL integrity check for "paid order without payment" in the nightly run (query 7.1 / 2.3 in `04_SQL/Queries.sql`).
+9. File a separate ticket for the 401 spike (possible brute force).
 
-## 8. Итог
+## 8. Conclusion
 
-Инцидент длился ~2 минуты, был вызван внешним таймаутом и усугублён отсутствием
-обработки ошибок в смежных сервисах. Ключевой инструмент расследования —
-корреляция по `trace.id`, которая позволила доказать, что первичный сбой
-произошёл именно в `payments`, а не в UI или gateway.
+The incident lasted ~2 minutes, was triggered by an external timeout, and was aggravated by a lack of error handling in related services. The main investigative technique was correlation by `trace.id`, which established that the original failure occurred in `payments`, rather than the UI or gateway.
 
-## 9. Что я бы сделал иначе
+## 9. What I Would Do Differently
 
-- Сначала я смотрел на `api-gateway`, потому что именно он отдавал 500 клиенту. Оказалось,
-  он просто последний в цепочке. Привычка начинать с «видимого» места — ловушка;
-  теперь первым делом беру `trace.id` и строю цепочку вызовов.
-- Я не сразу отделил всплеск 401 от платёжного инцидента: они попали в одно временное окно.
-  Общий `trace.id` отсутствовал — это и есть доказательство независимости событий.
-- В логах не хватало `error.code`: только текст сообщения. Без структурированного кода
-  пришлось вручную сопоставлять `upstream_timeout` и `downstream_error`. Добавил бы поле
-  `error.code` и алерт на него ещё до инцидента.
-- Для тренировки можно было бы намеренно «испортить» один трейс и проверить,
-  что я найду его по KQL за минуту — сейчас разбор получился слишком аккуратным.
+- I initially focused on `api-gateway` because it returned 500 to the client. It turned out to be the final service in the chain. Starting from the visible failure is a trap; now I start by taking the `trace.id` and reconstructing the call chain.
+- I did not immediately separate the 401 spike from the payment incident because they appeared in the same time window. The absence of a shared `trace.id` established that the events were independent.
+- The logs lacked `error.code`: there was only message text. Without a structured code, I had to manually correlate `upstream_timeout` and `downstream_error`. I would add an `error.code` field and an alert before an incident occurs.
+- As an exercise, I could intentionally introduce an error into one trace and check whether I can find it in KQL within one minute; this investigation was too straightforward.
 
-> Запросы для воспроизведения анализа: [`Kibana_KQL_Examples.md`](./Kibana_KQL_Examples.md).
-> Исходные логи: [`sample_logs.jsonl`](./sample_logs.jsonl).
+> Queries to reproduce the analysis: [`Kibana_KQL_Examples.md`](./Kibana_KQL_Examples.md).
+> Source logs: [`sample_logs.jsonl`](./sample_logs.jsonl).

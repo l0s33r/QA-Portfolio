@@ -1,12 +1,12 @@
-# Тест-кейсы для API (Restful-Booker)
+# API Test Cases (Restful-Booker)
 
-> Объект тестирования: [Restful-Booker API](https://restful-booker.herokuapp.com)
-> Базовый URL: `https://restful-booker.herokuapp.com`
-> Авторизация: `POST /auth` → `Cookie: token=<token>` для PUT / PATCH / DELETE.
+> Test target: [Restful-Booker API](https://restful-booker.herokuapp.com)
+> Base URL: `https://restful-booker.herokuapp.com`
+> Authentication: `POST /auth` → `Cookie: token=<token>` for PUT / PATCH / DELETE.
 
-## Сводная таблица
+## Summary Table
 
-| ID | Метод | Endpoint | Тип | Ожидаемый статус | Статус |
+| ID | Method | Endpoint | Type | Expected Status | Status |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | API-01 | GET | /ping | Positive (health) | 201 | ✅ |
 | API-02 | POST | /auth | Positive (auth) | 200 | ✅ |
@@ -30,205 +30,204 @@
 
 ## API-01 | GET /ping — Health check
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
-| **Метод / URL** | `GET {{baseUrl}}/ping` |
-| **Тип** | Positive / Health |
-| **Предусловия** | Сервис запущен |
+| **Method / URL** | `GET {{baseUrl}}/ping` |
+| **Type** | Positive / Health |
+| **Preconditions** | Service is running |
 
-**Проверки (JS-ассерты):**
-- Статус `201` (особенность API).
-- Время отклика `< 1000 мс`. В первом прогоне cold-start дал 510 мс, поэтому жёсткий порог 500 мс был заменён на реалистичный.
-- Тело ответа непустое.
+**Checks (JS assertions):**
+- Status `201` (API-specific behavior).
+- Response time `< 1000 ms`. During the first run, cold start took 510 ms, so the strict 500 ms threshold was replaced with a realistic one.
+- Response body is not empty.
 
-**Результат:** ✅ Pass (после корректировки порога)
+**Result:** ✅ Pass (after adjusting the threshold)
 
 ---
 
 ## API-02 | POST /auth — Positive
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
-| **Метод / URL** | `POST {{baseUrl}}/auth` |
-| **Тело запроса** | `{"username":"admin","password":"password123"}` |
+| **Method / URL** | `POST {{baseUrl}}/auth` |
+| **Request Body** | `{"username":"admin","password":"password123"}` |
 
-**Проверки:**
-- Статус `200`.
-- JSON содержит строковое поле `token`.
-- Токен сохраняется в переменную `token` для последующих запросов.
+**Checks:**
+- Status `200`.
+- JSON contains a string field `token`.
+- The token is stored in the `token` variable for subsequent requests.
 
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
 ## API-03 | POST /auth — Negative
 
-| Поле | Значение |
+| Field | Value |
 | :--- | :--- |
-| **Тело запроса** | `{"username":"admin","password":"wrong_password"}` |
+| **Request Body** | `{"username":"admin","password":"wrong_password"}` |
 
-**Ожидаемый результат (по документации):** статус `403`, в ответе нет поля `token`.
+**Expected Result (per documentation):** status `403`; the response does not contain a `token` field.
 
-**Фактический результат:** API возвращает `200 OK` с телом `{"reason":"Bad credentials"}`.
-Проверка переписана: отсутствие `token` + наличие `reason` со значением `Bad credentials`.
+**Actual Result:** the API returns `200 OK` with body `{"reason":"Bad credentials"}`.
+The assertion was rewritten to check for the absence of `token` and presence of `reason` with value `Bad credentials`.
 
-**Результат:** ✅ Pass (после корректировки ассерта)
-
----
-
-## API-04 | GET /booking — Список бронирований
-
-**Проверки:**
-- Статус `200`, время отклика `< 1000 мс`.
-- Ответ — массив, длина > 0.
-- У каждого элемента есть `bookingid`. Текущая версия API отдаёт короткие объекты `{bookingid}`, поэтому проверка остальных полей перенесена в API-05.
-- Первый `bookingid` сохраняется в переменную.
-
-**Результат:** ✅ Pass (после корректировки ассерта)
+**Result:** ✅ Pass (after adjusting the assertion)
 
 ---
 
-## API-05 | GET /booking/{id} — Структура JSON
+## API-04 | GET /booking — Booking List
 
-**Проверки:**
-- Статус `200`.
-- Обязательные поля присутствуют: `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates`. Поле `additionalneeds` необязательное, поэтому используется `include.all.keys`, а не строгий набор.
-- Типы: `firstname` — string, `totalprice` — number, `depositpaid` — boolean.
-- Даты `checkin`/`checkout` соответствуют формату `yyyy-mm-dd`.
+**Checks:**
+- Status `200`; response time `< 1000 ms`.
+- Response is an array of length > 0.
+- Each element contains `bookingid`. The current API version returns compact `{bookingid}` objects, so checks for other fields were moved to API-05.
+- The first `bookingid` is stored in a variable.
 
-**Результат:** ✅ Pass (после корректировки ассерта)
-
----
-
-## API-06 | GET /booking/999999999 — Несуществующий ID
-
-**Ожидаемый результат:** `404` с непустым телом ошибки.
-**Результат:** ✅ Pass
+**Result:** ✅ Pass (after adjusting the assertion)
 
 ---
 
-## API-07 | GET /booking?firstname=Jim — Фильтрация
+## API-05 | GET /booking/{id} — JSON Structure
 
-**Проверки:**
-- Статус `200`.
-- Список содержит документы с `bookingid`.
-- Первый ID сохраняется в `filteredBookingId` и проверяется отдельным запросом API-17.
+**Checks:**
+- Status `200`.
+- Required fields are present: `firstname`, `lastname`, `totalprice`, `depositpaid`, `bookingdates`. Since `additionalneeds` is optional, `include.all.keys` is used instead of an exact key set.
+- Types: `firstname` — string, `totalprice` — number, `depositpaid` — boolean.
+- The `checkin`/`checkout` dates match the `yyyy-mm-dd` format.
 
-**Результат:** ✅ Pass (после корректировки ассерта)
+**Result:** ✅ Pass (after adjusting the assertion)
 
 ---
 
-## API-08 | POST /booking — Создание
+## API-06 | GET /booking/999999999 — Nonexistent ID
 
-| Поле | Значение |
+**Expected Result:** `404` with a nonempty error body.
+**Result:** ✅ Pass
+
+---
+
+## API-07 | GET /booking?firstname=Jim — Filtering
+
+**Checks:**
+- Status `200`.
+- The list contains documents with `bookingid`.
+- The first ID is stored in `filteredBookingId` and verified by a separate API-17 request.
+
+**Result:** ✅ Pass (after adjusting the assertion)
+
+---
+
+## API-08 | POST /booking — Creation
+
+| Field | Value |
 | :--- | :--- |
-| **Тело запроса** | `firstname: Jim`, `lastname: Brown`, `totalprice: 111`, `depositpaid: true`, даты `2018-01-01` → `2019-01-01`, `additionalneeds: Breakfast` |
+| **Request Body** | `firstname: Jim`, `lastname: Brown`, `totalprice: 111`, `depositpaid: true`, dates `2018-01-01` → `2019-01-01`, `additionalneeds: Breakfast` |
 
-**Проверки:**
-- Статус `200`, время < `1500 мс`.
-- Ответ содержит числовой `bookingid` и объект `booking`.
-- Все поля созданного объекта совпадают с запросом (data integrity).
-- `bookingid` сохраняется для следующих шагов CRUD.
+**Checks:**
+- Status `200`; response time < `1500 ms`.
+- Response contains a numeric `bookingid` and a `booking` object.
+- All fields of the created object match the request (data integrity).
+- `bookingid` is stored for subsequent CRUD steps.
 
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
 ## API-09 | POST /booking — Malformed JSON
 
-**Ожидаемый результат:** клиентская ошибка `4xx`, сервер не падает (нет `500`).
-**Результат:** ✅ Pass
+**Expected Result:** `4xx` client error; the server does not crash (no `500`).
+**Result:** ✅ Pass
 
 ---
 
-## API-10 | PUT /booking/{id} — Полное обновление
+## API-10 | PUT /booking/{id} — Full Update
 
-**Проверки:**
-- Статус `200`.
-- Все поля обновлены: `firstname = John`, `lastname = Smith`, `totalprice = 250`, `depositpaid = false`.
-- Авторизация через `Cookie: token=<token>`.
+**Checks:**
+- Status `200`.
+- All fields updated: `firstname = John`, `lastname = Smith`, `totalprice = 250`, `depositpaid = false`.
+- Authentication via `Cookie: token=<token>`.
 
-**Результат:** ✅ Pass
-
----
-
-## API-11 | PATCH /booking/{id} — Частичное обновление
-
-**Проверки:**
-- Статус `200`.
-- Изменено только поле `firstname`, остальные поля сохранились.
-
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
-## API-12 | PUT /booking/{id} — Без токена
+## API-11 | PATCH /booking/{id} — Partial Update
 
-**Ожидаемый результат:** `403 Unauthorized`, данные не изменены.
-**Результат:** ✅ Pass
+**Checks:**
+- Status `200`.
+- Only `firstname` changes; all other fields remain unchanged.
 
----
-
-## API-13 | DELETE /booking/{id} — Удаление
-
-**Ожидаемый результат:** статус `200/201/204` (API возвращает 201).
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
-## API-14 | GET /booking/{id} — Проверка удаления
+## API-12 | PUT /booking/{id} — No Token
 
-**Ожидаемый результат:** `404` — ресурс недоступен после удаления.
-**Результат:** ✅ Pass
+**Expected Result:** `403 Unauthorized`; data remains unchanged.
+**Result:** ✅ Pass
 
 ---
 
-## API-15 | Performance — Время отклика
+## API-13 | DELETE /booking/{id} — Deletion
 
-| Метрика | Порог (NFR) | Фактический замер (Newman) |
+**Expected Result:** status `200/201/204` (API returns 201).
+**Result:** ✅ Pass
+
+---
+
+## API-14 | GET /booking/{id} — Verify Deletion
+
+**Expected Result:** `404` — resource unavailable after deletion.
+**Result:** ✅ Pass
+
+---
+
+## API-15 | Performance — Response Time
+
+| Metric | Threshold (NFR) | Actual Measurement (Newman) |
 | :--- | :--- | :--- |
-| GET /booking | < 1000 мс | 489 мс (первый прогон), ~200 мс (повторный) |
-| POST /auth | < 1000 мс | ~170 мс |
-| POST /booking | < 1500 мс | ~170 мс |
-| Среднее по коллекции | — | 206 мс (min 167, max 575) |
+| GET /booking | < 1000 ms | 489 ms (first run), ~200 ms (repeat) |
+| POST /auth | < 1000 ms | ~170 ms |
+| POST /booking | < 1500 ms | ~170 ms |
+| Collection average | — | 206 ms (min 167, max 575) |
 
-**Результат:** ✅ Pass
-
----
-
-## API-16 | Data integrity — Эхо данных
-
-**Проверка:** значения в ответе `POST /booking` и `GET /booking/{id}` совпадают с отправленными.
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
-## API-17 | GET /booking/{filteredId} — Проверка фильтра
+## API-16 | Data Integrity — Data Echo
 
-| Поле | Значение |
+**Check:** values in the `POST /booking` and `GET /booking/{id}` responses match the submitted values.
+**Result:** ✅ Pass
+
+---
+
+## API-17 | GET /booking/{filteredId} — Verify Filter
+
+| Field | Value |
 | :--- | :--- |
-| **Метод / URL** | `GET {{baseUrl}}/booking/{{filteredBookingId}}` |
-| **Тип** | Verification |
-| **Предусловия** | Выполнен API-07, сохранивший ID из ответа фильтра |
+| **Method / URL** | `GET {{baseUrl}}/booking/{{filteredBookingId}}` |
+| **Type** | Verification |
+| **Preconditions** | API-07 has executed and stored the ID from the filter response |
 
-**Проверки:**
-- Статус `200`.
-- `firstname` в карточке равен `Jim`.
+**Checks:**
+- Status `200`.
+- `firstname` in the booking detail equals `Jim`.
 
-**Зачем добавлен:** список отдаёт только `{bookingid}`, поэтому проверить условие фильтра
-непосредственно по ответу списка невозможно. Пришлось разбить проверку на два запроса.
+**Why it was added:** the list returns only `{bookingid}`, so the filter condition cannot be verified directly from the list response. The check had to be split into two requests.
 
-**Результат:** ✅ Pass
+**Result:** ✅ Pass
 
 ---
 
-## Что проверяет коллекция
+## What the Collection Tests
 
-| Категория | Приёмы |
+| Category | Techniques |
 | :--- | :--- |
-| Статус-коды | `pm.response.to.have.status(...)`, `pm.expect(code).to.be.oneOf([...])` |
-| Время отклика | `pm.expect(pm.response.responseTime).to.be.below(n)` |
-| Структура JSON | `to.have.all.keys`, `to.include.all.keys`, проверка типов, `to.match(/regex/)` |
-| Связь запросов | `pm.collectionVariables.set('bookingId', ...)`, `filteredBookingId` |
-| Авторизация | Pre-request скрипт с `Cookie: token=<token>` |
-| Негативные сценарии | 403 / 404 / 4xx, проверка отсутствия данных в ответе |
+| Status codes | `pm.response.to.have.status(...)`, `pm.expect(code).to.be.oneOf([...])` |
+| Response time | `pm.expect(pm.response.responseTime).to.be.below(n)` |
+| JSON structure | `to.have.all.keys`, `to.include.all.keys`, type checks, `to.match(/regex/)` |
+| Request chaining | `pm.collectionVariables.set('bookingId', ...)`, `filteredBookingId` |
+| Authentication | Pre-request script with `Cookie: token=<token>` |
+| Negative scenarios | 403 / 404 / 4xx, verifying absence of data in the response |

@@ -1,74 +1,60 @@
-# Аналитика дефектов
+# Defect Analysis
 
-> Источник: `02_Bug_Reports/Bug_Reports.md` (10 зарегистрированных находок, 30.11.2026).
+> Source: `02_Bug_Reports/Bug_Reports.md` (10 recorded findings, 30.11.2026).
 
-## 1. Распределение по статусу
+## 1. Distribution by Status
 
-| Статус | Количество | Доля |
+| Status | Count | Share |
 | :--- | :---: | :---: |
 | Open | 6 | 60% |
 | Closed — Not a Bug | 4 | 40% |
 
-## 2. Распределение по серьёзности
+## 2. Distribution by Severity
 
-| Severity | Количество | Ключи |
+| Severity | Count | Keys |
 | :--- | :---: | :--- |
 | Critical / Blocker | 0 | — |
-| Major | 5 | BUG-006 открыт; BUG-001, 002, 007 закрыты как Not a Bug |
-| Minor | 5 | BUG-003, 004, 005, 008, 010 — все открыты |
-| Trivial | 1 | BUG-009 закрыт как Not a Bug |
+| Major | 5 | BUG-006 is open; BUG-001, 002, 007 were closed as Not a Bug |
+| Minor | 5 | BUG-003, 004, 005, 008, 010 — all open |
+| Trivial | 1 | BUG-009 closed as Not a Bug |
 
-## 3. Распределение по компонентам
+## 3. Distribution by Component
 
-| Компонент | Дефектов | Комментарий |
+| Component | Defects | Notes |
 | :--- | :---: | :--- |
-| Cart / Checkout | 2 | BUG-001 закрыт (пересчёт корректен), BUG-006 открыт |
-| Catalog | 3 | BUG-003, 004, 005 — все у `problem_user` |
-| Authorization | 1 | BUG-002 закрыт (валидация отображается стабильно) |
-| UI / Responsive | 1 | BUG-007 — ложное срабатывание, закрыт |
-| UI / Mobile | 1 | BUG-010 — размеры тач-целей |
+| Cart / Checkout | 2 | BUG-001 closed (correct recalculation), BUG-006 open |
+| Catalog | 3 | BUG-003, 004, 005 — all for `problem_user` |
+| Authorization | 1 | BUG-002 closed (validation consistently displayed) |
+| UI / Responsive | 1 | BUG-007 — false positive, closed |
+| UI / Mobile | 1 | BUG-010 — touch target dimensions |
 | Performance | 1 | BUG-008 — `performance_glitch_user` |
-| Accessibility | 1 | BUG-009 — ложное срабатывание, закрыт |
+| Accessibility | 1 | BUG-009 — false positive, closed |
 
-## 4. Ключевые наблюдения
+## 4. Key Observations
 
-1. **Единственный открытый Major — в оформлении заказа.** BUG-006 (почтовый индекс) влияет на данные
-   заказа, а не только на отображение. BUG-001 сначала тоже казался Major, но пересчёт суммы
-   подтвердился корректным, и баг был закрыт.
-2. **Три дефекта привязаны к `problem_user`.** Это специальный тестовый пользователь демо-сайта,
-   поэтому они не блокируют релиз, но показывают, что я умею проверять негативные сценарии
-   и различать «особенность тестового стенда» и «реальный баг продукта».
-3. **Четыре из десяти находок закрыты как Not a Bug.** BUG-009 не подтвердился axe-core,
-   BUG-007 — замером bounding box, BUG-001 — скриншотом корректного пересчёта ($10.79),
-   BUG-002 — замером видимости ошибки логина через 0/50/100/300/1000 мс. Вместо спорных
-   находок зафиксированы доказательства. Это нормальный результат эксплоративного тестирования:
-   важно не только открыть баг, но и проверить, что он действительно есть.
-4. **Мобильная проблема оказалась другой.** Ожидали перекрытие, а нашли слишком маленькие
-   тач-цели (BUG-010: 20 / 34 / 41 px вместо 44). Эксплоративная проверка и замеры дали
-   больше, чем визуальное наблюдение.
-5. **Тренда по дефектам пока нет.** У нас один полный прогон; чтобы говорить о росте/снижении,
-   нужен как минимум второй замер после исправлений. В отчёте это указано честно, а не выдумано.
+1. **The only open Major defect is in checkout.** BUG-006 (postal code) affects order data rather than only presentation. BUG-001 initially appeared Major too, but the total was confirmed to recalculate correctly and the bug was closed.
+2. **Three defects are tied to `problem_user`.** This is a special demo-site test user, so these findings do not block the release. They demonstrate negative testing and the distinction between a test-environment characteristic and an actual product defect.
+3. **Four of ten findings were closed as Not a Bug.** BUG-009 was disproved by axe-core; BUG-007 by bounding-box measurements; BUG-001 by a screenshot of the correct recalculation ($10.79); BUG-002 by measuring login error visibility at 0/50/100/300/1000 ms. In place of questionable findings, evidence was recorded. This is a normal result of exploratory testing: it is important not only to report bugs but to verify their existence.
+4. **The actual mobile issue was different.** We expected overlap but found undersized touch targets (BUG-010: 20 / 34 / 41 px rather than 44). Exploratory checks and measurements provided more information than visual observation.
+5. **There is no defect trend yet.** Only one complete run exists; at least a second measurement after fixes is needed before claiming growth or decline. The report states this explicitly rather than inventing a trend.
 
-## 5. Приоритизация исправлений
+## 5. Fix Priorities
 
-| Порядок | Дефект | Обоснование |
+| Order | Defect | Rationale |
 | :--- | :--- | :--- |
-| 1 | BUG-006 | Невалидные данные в заказах, риск при интеграции с доставкой; сначала уточнить требование |
-| 2 | BUG-010 | Мобильные тач-цели 20/34/41 px — сложность попадания пальцем |
-| 3 | BUG-003…005 | Особенности `problem_user`, плановые исправления тестового стенда |
-| 4 | BUG-008 | Медленный чекаут у `performance_glitch_user`, планово |
+| 1 | BUG-006 | Invalid order data, shipping integration risk; first clarify the requirement |
+| 2 | BUG-010 | Mobile touch targets of 20/34/41 px make accurate tapping difficult |
+| 3 | BUG-003…005 | Characteristics of `problem_user`, scheduled test-environment fixes |
+| 4 | BUG-008 | Slow checkout for `performance_glitch_user`, scheduled fix |
 
-## 6. Рекомендации по процессу
+## 6. Process Recommendations
 
-- Проверку «сумма заказа = сумма позиций» оставить в автотестах и SQL-прогоне
-  (`04_SQL/Queries.sql`, запрос 7.1) — она подтвердила, что BUG-001 ложный, и защищает от регрессии.
-- Все баги теперь имеют реальные доказательства в `13_Evidence/`; в реальной Jira к каждой
-  задаче прикладывался бы соответствующий скриншот или видео.
-- Перед следующим прогоном уточнить требования к postal code и длине логина — это снимет
-  спорные негативные кейсы (TC-05, TC-11).
-- Вести статистику по дефектам между прогонами: opened / closed / reopened / not a bug.
+- Retain the order-total-equals-item-sum check in automated tests and the SQL run (`04_SQL/Queries.sql`, query 7.1). It showed BUG-001 was a false finding and protects against regression.
+- Bugs now have actual evidence in `13_Evidence/`; in an actual Jira project, the corresponding screenshot or video would be attached to each issue.
+- Clarify postal code and login length requirements before the next run to resolve the disputed negative cases (TC-05, TC-11).
+- Track defects across runs: opened / closed / reopened / not a bug.
 
-## 7. Связь с отчётом
+## 7. Related Reports
 
-Сводные метрики и вердикт по релизу: [`Test_Summary_Report.md`](./Test_Summary_Report.md).
-Трассируемость требований к дефектам: [`Traceability_Matrix.md`](./Traceability_Matrix.md).
+Summary metrics and release verdict: [`Test_Summary_Report.md`](./Test_Summary_Report.md).
+Requirement-to-defect traceability: [`Traceability_Matrix.md`](./Traceability_Matrix.md).

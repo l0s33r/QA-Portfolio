@@ -1,9 +1,9 @@
-# Appium capabilities (для реальных устройств)
+# Appium Capabilities (Real Devices)
 
-> Это следующий шаг после Playwright-эмуляции. Настоящие устройства в прогоне не использовались —
-> конфигурация описана как готовый шаблон для фермы устройств.
+> This is the next step after Playwright emulation. Physical devices were not used in the run;
+> the configuration is provided as a ready-to-use device-farm template.
 
-## Базовые capabilities (Android, реальное устройство)
+## Basic Capabilities (Android, Real Device)
 
 ```json
 {
@@ -20,7 +20,7 @@
 }
 ```
 
-## iOS (реальное устройство, Safari)
+## iOS (Real Device, Safari)
 
 ```json
 {
@@ -35,24 +35,23 @@
 }
 ```
 
-## Что проверять именно на реальном устройстве
+## What Requires a Physical Device?
 
-| Сценарий | Почему эмуляция не подходит |
+| Scenario | Why Emulation Is Insufficient |
 | :--- | :--- |
-| Жесты swipe/pinch | Эмуляция тапа есть, настоящей инерции нет |
-| Прерывания: звонок, уведомление | Нужна реальная ОС |
-| Биометрика (Face ID / отпечаток) | Нет в браузерной эмуляции |
-| Реальная сеть 2G/3G и её переключение | DevTools throttling — приближение |
-| Батарея и thermal throttling | Только на железе |
-| WebKit/Safari vs Chromium | Playwright-эмуляция iOS всё равно работает в Chromium |
+| Swipe/pinch gestures | Tap emulation exists but not genuine inertia |
+| Interruptions: calls, notifications | Requires a real OS |
+| Biometrics (Face ID / fingerprint) | Unavailable in browser emulation |
+| Real 2G/3G network and switching | DevTools throttling is an approximation |
+| Battery and thermal throttling | Hardware-dependent |
+| WebKit/Safari vs Chromium | Playwright's iOS emulation in this project still runs in Chromium |
 
-## Интеграция в CI
+## CI Integration
 
-Для реальных устройств нужен отдельный runner с подключёнными девайсами
-(например, self-hosted GitHub Actions runner + Appium server).
-В публичном CI оставляю только эмуляцию — это быстро и стабильно.
+Real devices require a separate runner with connected hardware (e.g., a self-hosted GitHub Actions runner and Appium server).
+Public CI uses emulation only for speed and stability.
 
-## Почему пока не добавлен код Appium
+## Why Appium Code Is Not Included Yet
 
-Чтобы не создавать «мёртвый» код, который никто не запускает. Когда появится ферма устройств,
-эти capabilities можно сразу подключить к тестам из `test_mobile.py`, заменив фикстуру браузера.
+Avoid maintaining unused code that nobody runs. When a device farm becomes available,
+connect these capabilities to the tests in `test_mobile.py` by replacing the browser fixture.

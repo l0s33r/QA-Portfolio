@@ -1,44 +1,44 @@
-# BDD-спецификации (Gherkin)
+# BDD Specifications (Gherkin)
 
-## Файлы
+## Files
 
-| Файл | Покрытие |
+| File | Coverage |
 | :--- | :--- |
-| `login.feature` | валидный вход, матрица валидации, блокировка, logout |
-| `cart.feature` | добавление/удаление, пустая корзина, навигация |
-| `checkout.feature` | happy path, расчёты, обязательные поля, известный баг, отмена |
+| `login.feature` | Valid login, validation matrix, lockout, logout |
+| `cart.feature` | Adding/removing items, empty cart, navigation |
+| `checkout.feature` | Happy path, calculations, required fields, known bug, cancellation |
 
-Ключевые слова написаны на английском (чтобы файлы parsing-лись любым Cucumber-раннером),
-текст шагов — на русском. Файлы написаны по синтаксису Gherkin; исполняются
-через CLI-раннер (behave / pytest-bdd) при подключении step definitions.
+Keywords are in English (so any Cucumber runner can parse them); the existing step text is in Russian.
+The files use Gherkin syntax and can be executed through a CLI runner
+(behave / pytest-bdd) once step definitions are connected.
 
-## Связь с автотестами
+## Mapping to Automated Tests
 
-Сценарии не дублируют автотесты, а задают **поведение на языке требований**.
-Каждый сценарий сопоставлен с реализацией в `05_Automation/tests/`:
+Scenarios do not duplicate automated tests; they describe **behavior in the language of requirements**.
+Each scenario is mapped to an implementation in `05_Automation/tests/`:
 
-| Сценарий | Автотест |
+| Scenario | Automated Test |
 | :--- | :--- |
-| Успешный вход | `test_login_with_valid_credentials` |
-| Ошибка валидации формы входа | `test_login_validation_matrix` (параметризация) |
-| Выход из системы | `test_logout` |
-| Добавление товара | `test_add_to_cart_updates_badge` |
-| Удаление товара | `test_remove_item_from_cart` |
-| Пустая корзина | `test_empty_cart` |
-| Полный цикл оформления | `test_checkout_happy_path` |
-| Расчёт итоговой суммы | `test_total_calculation` |
-| Обязательные поля | `test_checkout_required_fields` (параметризация) |
-| Возврат в корзину | `test_cancel_returns_to_cart` |
+| Successful login | `test_login_with_valid_credentials` |
+| Login form validation error | `test_login_validation_matrix` (parametrization) |
+| Logout | `test_logout` |
+| Add a product | `test_add_to_cart_updates_badge` |
+| Remove a product | `test_remove_item_from_cart` |
+| Empty cart | `test_empty_cart` |
+| Complete checkout | `test_checkout_happy_path` |
+| Calculate the total | `test_total_calculation` |
+| Required fields | `test_checkout_required_fields` (parametrization) |
+| Return to cart | `test_cancel_returns_to_cart` |
 
-## Почему Gherkin, а не только тест-кейсы
+## Why Gherkin Rather Than Test Cases Alone?
 
-- Текст сценария читаем и для разработчика, и для продукт-менеджера.
-- `Scenario Outline` с `Examples` — та же идея, что параметризация в Pytest: один сценарий, много данных.
-- Тег `@known-bug` прямо в фиче показывает известное расхождение (BUG-006), не скрывая его.
+- Scenario descriptions are readable by both developers and product managers.
+- `Scenario Outline` with `Examples` is analogous to Pytest parametrization: one scenario, multiple inputs.
+- The `@known-bug` tag marks a known discrepancy (BUG-006) directly in the feature rather than concealing it.
 
-## Что не сделано
+## Deliberately Out of Scope
 
-Степ-дефинишены и отдельный Cucumber-раннер в репозиторий не добавлены:
-тесты уже реализованы на Pytest, и второй раннер создавал бы дублирование поддержки.
-Если бы проект использовал BDD как основной подход, я бы подключил `pytest-bdd`
-и переиспользовал бы существующие Page Object'ы из `05_Automation/pages/`.
+Step definitions and a separate Cucumber runner are not included:
+the tests are already implemented using Pytest, and a second runner would duplicate maintenance.
+If BDD were the project's main approach, I would integrate `pytest-bdd`
+and reuse the existing Page Objects from `05_Automation/pages/`.

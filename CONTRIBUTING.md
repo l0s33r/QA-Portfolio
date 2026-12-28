@@ -1,42 +1,41 @@
-# Руководство по участию в разработке (CONTRIBUTING)
+# Contributing
 
-Краткая инструкция для тех, кто хочет добавить тест, обновить артефакт прогона или
-внести изменение в репозиторий QA Portfolio.
+A short guide for anyone adding a test, updating run artifacts, or changing the QA Portfolio repository.
 
-## Перед началом
+## Before You Start
 
-1. Создайте ветку от `main`, например `feature/описание-изменения`.
-2. Работайте только в своей ветке; не смешивайте чужие правки со своими.
-3. Перед коммитом проверьте `git status`, чтобы не включить лишние файлы.
+1. Create a branch from `main`, e.g. `feature/change-description`.
+2. Work only on your branch; do not mix other people's changes with your own.
+3. Before committing, check `git status` to avoid including unrelated files.
 
-## Как добавить тест
+## Adding a Test
 
-- **UI (Playwright/Pytest):** `05_Automation/tests/test_*.py`, используйте Page Object Model из `05_Automation/pages/`, фикстуры из `05_Automation/conftest.py`, маркеры из `05_Automation/pytest.ini`.
-- **Мобильные:** `12_Mobile_Testing/test_mobile.py`, фикстура `mobile_page` из `12_Mobile_Testing/conftest.py` (кортеж `page, profile`).
-- **API (Newman):** запросы в `03_API_Testing/Demo_API.postman_collection.json`, окружение в `Demo_API.postman_environment.json`.
-- **SQL:** запросы в `04_SQL/Queries.sql`, прогон через `04_SQL/run_checks.py`.
-- Новый тест должен пройти реальным прогоном перед коммитом.
+- **UI (Playwright/Pytest):** `05_Automation/tests/test_*.py`; use the Page Object Model from `05_Automation/pages/`, fixtures from `05_Automation/conftest.py`, and markers from `05_Automation/pytest.ini`.
+- **Mobile:** `12_Mobile_Testing/test_mobile.py`; use the `mobile_page` fixture from `12_Mobile_Testing/conftest.py` (tuple `page, profile`).
+- **API (Newman):** requests in `03_API_Testing/Demo_API.postman_collection.json`, environment in `Demo_API.postman_environment.json`.
+- **SQL:** queries in `04_SQL/Queries.sql`, execution via `04_SQL/run_checks.py`.
+- New tests must pass an actual run before committing.
 
-## Как обновить артефакт прогона
+## Updating Run Artifacts
 
-Реальные логи прогонов (`.log`) коммитится в репозиторий намеренно (см. `.gitignore`, правила отрицания `!.../*.log`).
+Actual run logs (`.log`) are intentionally committed (see `.gitignore` and negation rules `!.../*.log`).
 
 - **UI:** `cd 05_Automation && pytest` → `artifacts/pytest-run.log`.
 - **API:** `newman run ... --reporter-junit-export ...` → `artifacts/newman-run.log`.
 - **SQL:** `cd 04_SQL && python run_checks.py > artifacts/query-results.log`.
-- **Мобильные:** `cd 12_Mobile_Testing && python generate_mobile_data.py && python -m pytest` → `artifacts/mobile-run.log`.
+- **Mobile:** `cd 12_Mobile_Testing && python generate_mobile_data.py && python -m pytest` → `artifacts/mobile-run.log`.
 - **Accessibility:** `cd 11_Accessibility && python axe_check.py` → `artifacts/axe-results.json`.
-- **Дашборд:** `cd Reports && python generate_dashboard.py` → `dashboard.html` + `dashboard-data.json`.
-- **Скриншоты:** `cd 13_Evidence && python capture_evidence.py` → `artifacts/*.png`.
+- **Dashboard:** `cd Reports && python generate_dashboard.py` → `dashboard.html` + `dashboard-data.json`.
+- **Screenshots:** `cd 13_Evidence && python capture_evidence.py` → `artifacts/*.png`.
 
-Не перезаписывайте артефакты без реального прогона; первый и итоговый логи хранятся как доказательство отладки.
+Do not overwrite artifacts without an actual run. The first and final logs remain as evidence of debugging.
 
-## Безопасность
+## Security
 
-Реальные секреты не хранятся в репозитории. Учётные данные Sauce Demo вынесены в `.env`
-(см. `.env.example`). Не коммитьте `.env` и не добавляйте пароли в код.
+Real secrets are not stored in the repository. Sauce Demo credentials are configured in `.env`
+(see `.env.example`). Do not commit `.env` or add passwords to the code.
 
-## Проверка перед коммитом
+## Pre-commit Checks
 
 ```bash
 # 05_Automation
@@ -45,13 +44,13 @@ pip install -r requirements.txt
 ruff check . && ruff format --check . && mypy .
 pytest
 
-# Корень
+# Repository root
 cd ..
 python -m pytest tests/
 ```
 
 ## Committing
 
-- Пишите осмысленные сообщения коммитов на русском языке, в стиле существующих.
-- Не коммитьте `.env`, `.venv`, `__pycache__`, `.pytest_cache`, `.ruff_cache`.
-- Коммит создавайте только по явной просьбе владельца репозитория.
+- Write meaningful commit messages in English.
+- Do not commit `.env`, `.venv`, `__pycache__`, `.pytest_cache`, or `.ruff_cache`.
+- Create commits only at the repository owner's explicit request.

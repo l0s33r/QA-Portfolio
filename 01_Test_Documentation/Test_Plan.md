@@ -1,103 +1,103 @@
-# Тест-план (Test Plan)
+# Test Plan
 
-> Пример тест-плана уровня middle: цели, объём, стратегия, окружения, критерии готовности и риски.
+> Example of a mid-level test plan: goals, scope, strategy, environments, readiness criteria, and risks.
 
-## 1. Общая информация
+## 1. General Information
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| **Проект** | Sauce Demo — демо-интернет-магазин |
-| **Версия приложения** | 1.0.0 |
-| **Тип релиза** | Регрессионный прогон перед выпуском |
-| **Период тестирования** | 30.11.2026 – 07.12.2026 |
-| **Ответственный за тестирование** | QA Engineer (Middle) |
-| **Статус документа** | Draft → Approved |
+| **Project** | Sauce Demo — demo online store |
+| **Application Version** | 1.0.0 |
+| **Release Type** | Pre-release regression run |
+| **Testing Period** | 30.11.2026 – 07.12.2026 |
+| **Testing Owner** | QA Engineer (Middle) |
+| **Document Status** | Draft → Approved |
 
-## 2. Цели тестирования
+## 2. Test Goals
 
-1. Подтвердить работоспособность критического пользовательского пути: логин → каталог → корзина → оформление заказа.
-2. Проверить соответствие формы авторизации и оформления заказа требованиям (валидация, сообщения об ошибках).
-3. Оценить корректность расчётов (стоимость позиций, налог 8%, итоговая сумма).
-4. Проверить кросс-браузерную и мобильную совместимость ключевых сценариев.
-5. Собрать доказательную базу (чек-листы, тест-кейсы, баг-репорты, автотесты) для оценки качества релиза.
+1. Confirm the critical user journey works: login → catalog → cart → checkout.
+2. Verify that the authentication and checkout forms meet requirements (validation, error messages).
+3. Evaluate calculation accuracy (item costs, 8% tax, final total).
+4. Verify cross-browser and mobile compatibility for key scenarios.
+5. Collect evidence (checklists, test cases, bug reports, automated tests) to evaluate release quality.
 
-## 3. Объём работ (Scope)
+## 3. Scope
 
-**Входит:**
-- Функциональное тестирование модулей: Авторизация, Каталог, Корзина, Checkout.
-- UI/UX и адаптивность (Desktop 1366×768, 1920×1080; Mobile 390×844).
-- Проверка расчётов и граничных значений.
-- API-тестирование (отдельный раздел репозитория — `03_API_Testing`).
-- Автоматизированные smoke-тесты (отдельный раздел — `05_Automation`).
+**In scope:**
+- Functional testing: Authentication, Catalog, Cart, Checkout.
+- UI/UX and responsive design (Desktop 1366×768, 1920×1080; Mobile 390×844).
+- Calculation and boundary value checks.
+- API testing (separate repository section — `03_API_Testing`).
+- Automated smoke tests (separate section — `05_Automation`).
 
-**Не входит (Out of scope):**
-- Нагрузочное тестирование (вынесено в `07_Performance_Testing`, базовый уровень).
-- Полное accessibility-аудирование (WCAG 2.1 AA) — только базовые проверки.
-- Тестирование сторонних платёжных шлюзов (демо-приложение их не использует).
+**Out of scope:**
+- Performance testing (separate basic-level section `07_Performance_Testing`).
+- Full accessibility audit (WCAG 2.1 AA) — basic checks only.
+- Third-party payment gateway testing (the demo application does not use them).
 
-## 4. Стратегия тестирования
+## 4. Test Strategy
 
-| Уровень / вид | Подход | Инструменты | Артефакт |
+| Level / Type | Approach | Tools | Artifact |
 | :--- | :--- | :--- | :--- |
-| Smoke | Ручной + автоматизированный | Playwright + Pytest | `Checklist.md`, `tests/test_smoke.py` |
-| Functional | Ручной, по тест-кейсам | Browser DevTools | `Test_Cases.md` |
-| API | Коллекция запросов + ассерты | Postman / Newman | `Demo_API.postman_collection.json` |
-| Data | SQL-проверки целостности | MySQL / PostgreSQL | `04_SQL/Queries.sql` |
+| Smoke | Manual + automated | Playwright + Pytest | `Checklist.md`, `tests/test_smoke.py` |
+| Functional | Manual, based on test cases | Browser DevTools | `Test_Cases.md` |
+| API | Request collection + assertions | Postman / Newman | `Demo_API.postman_collection.json` |
+| Data | SQL integrity checks | MySQL / PostgreSQL | `04_SQL/Queries.sql` |
 | Automation | Page Object Model | Python, Pytest, Playwright | `05_Automation/` |
-| Logs | Анализ ошибок по.trace_id | Kibana (KQL) | `06_Logs_Analysis/` |
+| Logs | Error analysis by trace ID | Kibana (KQL) | `06_Logs_Analysis/` |
 
-**Приоритизация:** критический путь (P1) → валидации и расчёты (P2) → UI/адаптивность (P3).
+**Prioritization:** critical path (P1) → validation and calculations (P2) → UI/responsiveness (P3).
 
-## 5. Тестовое окружение
+## 5. Test Environment
 
-| Компонент | Значение |
+| Component | Value |
 | :--- | :--- |
 | URL | https://www.saucedemo.com |
-| Браузеры | Chrome 120+, Firefox 121+, Edge 120, Safari 17 |
-| ОС | Windows 11 / macOS 14 / Android 14 / iOS 17 |
-| Тестовые пользователи | `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user` (пароль для всех: `secret_sauce`) |
-| Тестовые данные | Товары каталога, валидные/невалидные формы чекаута |
+| Browsers | Chrome 120+, Firefox 121+, Edge 120, Safari 17 |
+| OS | Windows 11 / macOS 14 / Android 14 / iOS 17 |
+| Test Users | `standard_user`, `locked_out_user`, `problem_user`, `performance_glitch_user` (password for all: `secret_sauce`) |
+| Test Data | Catalog products, valid/invalid checkout forms |
 
-## 6. Критерии начала тестирования (Entry Criteria)
+## 6. Entry Criteria
 
-- Приложение доступно по HTTPS, критический путь не заблокирован.
-- Переданы требования или их описание (в демо-проекте — описание сценариев).
-- Подготовлены тестовые пользователи и данные.
+- The application is accessible via HTTPS and the critical path is not blocked.
+- Requirements or requirement descriptions are available (scenario descriptions in the demo project).
+- Test users and data are prepared.
 
-## 7. Критерии завершения (Exit Criteria)
+## 7. Exit Criteria
 
-| Метрика | Порог |
+| Metric | Threshold |
 | :--- | :--- |
-| Покрытие критического пути (Smoke) | 100% ✅ |
-| Выполнение запланированных тест-кейсов | ≥ 95% |
-| Открытые баги Critical / High | 0 |
-| Открытые баги Medium | ≤ 2 (с согласованным workaround) |
-| Процент успешных автотестов | ≥ 95% |
+| Critical Path Coverage (Smoke) | 100% ✅ |
+| Planned Test Case Execution | ≥ 95% |
+| Open Critical / High Bugs | 0 |
+| Open Medium Bugs | ≤ 2 (with an agreed workaround) |
+| Automated Test Pass Rate | ≥ 95% |
 
-## 8. Риски и меры
+## 8. Risks and Mitigations
 
-| Риск | Вероятность | Воздействие | Мера |
+| Risk | Likelihood | Impact | Mitigation |
 | :--- | :--- | :--- | :--- |
-| Демо-сайт недоступен | Средняя | Высокое | Использовать локальное зеркало / запасное окружение, зафиксировать блокировку |
-| Регистрация пользователей не предусмотрена | Высокая | Среднее | Использовать встроенных демо-пользователей |
-| Изменение вёрстки ломает локаторы | Средняя | Среднее | Page Object Model, использование `data-test` атрибутов |
-| Нестабильные сетевые задержки | Низкая | Среднее | Явные ожидания Playwright (`expect`) вместо `sleep` |
-| Разногласия по «правильному» поведению (почтовый индекс) | Средняя | Низкое | Зафиксировать вопрос в баге, запросить уточнение требований |
+| Demo site unavailable | Medium | High | Use a local mirror / backup environment; record the blockage |
+| User registration unavailable | High | Medium | Use built-in demo users |
+| Layout changes break locators | Medium | Medium | Page Object Model and `data-test` attributes |
+| Unstable network latency | Low | Medium | Explicit Playwright waits (`expect`) instead of `sleep` |
+| Disagreement about expected behavior (postal code) | Medium | Low | Record the question in the bug report and request requirements clarification |
 
-## 9. Расписание (пример)
+## 9. Schedule (Example)
 
-| Этап | Длительность | Артефакт |
+| Phase | Duration | Artifact |
 | :--- | :--- | :--- |
-| Анализ требований, тест-дизайн | 1 день | `Test_Design_Techniques.md` |
-| Написание чек-листа и тест-кейсов | 1 день | `Checklist.md`, `Test_Cases.md` |
-| Ручной прогон, оформление багов | 2 дня | `Bug_Reports.md` |
-| API-тестирование | 1 день | Postman-коллекция |
-| Автоматизация критического пути | 2 дня | `05_Automation/` |
-| Регрессия, отчётность | 1 день | Отчёт / итоги чек-листа |
+| Requirements analysis, test design | 1 day | `Test_Design_Techniques.md` |
+| Write checklist and test cases | 1 day | `Checklist.md`, `Test_Cases.md` |
+| Manual execution, bug reporting | 2 days | `Bug_Reports.md` |
+| API testing | 1 day | Postman collection |
+| Critical path automation | 2 days | `05_Automation/` |
+| Regression, reporting | 1 day | Report / checklist results |
 
-## 10. Отчётность
+## 10. Reporting
 
-- Статус тестирования обновляется в чек-листе и сводной таблице тест-кейсов.
-- Дефекты оформляются по шаблону из `02_Bug_Reports/Bug_Report_Template.md`.
-- Ежедневный краткий статус: «пройдено / провалено / заблокировано / не запускалось», список Critical/High.
-- Финальный отчёт: критерии завершения, метрики, рекомендация к релизу (Go / No-Go).
+- Testing status is updated in the checklist and the test case summary table.
+- Defects are reported using the template in `02_Bug_Reports/Bug_Report_Template.md`.
+- Daily brief status: "passed / failed / blocked / not run", plus a list of Critical/High defects.
+- Final report: exit criteria, metrics, release recommendation (Go / No-Go).

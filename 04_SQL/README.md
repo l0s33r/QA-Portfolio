@@ -1,13 +1,13 @@
-# Работа с базой данных (SQL)
+# Database Testing (SQL)
 
-## Файлы
+## Files
 
-| Файл | Назначение |
+| File | Purpose |
 | :--- | :--- |
-| `schema.sql` | Схема БД интернет-магазина + тестовые данные с намеренными аномалиями |
-| `Queries.sql` | 20+ запросов: JOIN, GROUP BY / HAVING, подзапросы, оконные функции, CTE, проверки целостности |
+| `schema.sql` | Online shop database schema + test data with deliberate anomalies |
+| `Queries.sql` | 20+ queries: JOIN, GROUP BY / HAVING, subqueries, window functions, CTEs, integrity checks |
 
-## Модель данных
+## Data Model
 
 ```
 categories ──< products ──< order_items >── orders >── customers
@@ -16,30 +16,30 @@ categories ──< products ──< order_items >── orders >── customers
                   └──< reviews >── customers
 ```
 
-| Таблица | Строк (пример) | Что проверяем |
+| Table | Sample Rows | Checks |
 | :--- | :---: | :--- |
-| `categories` | 4 | активность категорий, иерархию |
-| `products` | 10 | цены, остатки, активность |
-| `customers` | 7 | обязательные поля, блокировки |
-| `orders` | 10 | статусы, суммы, даты |
-| `order_items` | 12 | цены в заказе, количество, суммы |
-| `payments` | 7 | статусы, суммы, связность с заказами |
-| `reviews` | 8 | рейтинги 1–5, модерацию |
+| `categories` | 4 | Category activity, hierarchy |
+| `products` | 10 | Prices, stock, activity |
+| `customers` | 7 | Required fields, blocks |
+| `orders` | 10 | Statuses, amounts, dates |
+| `order_items` | 12 | Order prices, quantities, amounts |
+| `payments` | 7 | Statuses, amounts, order relationships |
+| `reviews` | 8 | Ratings 1–5, moderation |
 
-## Намеренные аномалии в данных
+## Deliberate Data Anomalies
 
-Эти «грязные» данные нужны, чтобы QA-запросы что-то находили:
+This dirty data ensures the QA queries have something to find:
 
-| # | Аномалия | Где |
+| # | Anomaly | Location |
 | :--- | :--- | :--- |
-| 1 | `total_amount` = 100.00, а сумма позиций = 15.99 | заказ №4 |
-| 2 | Заказ отменён, но платёж успешен | заказ №5 |
-| 3 | Статус `paid`, но платежа нет | заказ №10 |
-| 4 | `stock_qty = 0`, но товар активен | товар SKU-003 |
-| 5 | Отзывы не промодерированы | отзывы №4, №6 |
-| 6 | Покупатель заблокирован | `blocked@example.com` |
+| 1 | `total_amount` = 100.00, but order item sum = 15.99 | Order #4 |
+| 2 | Canceled order with a successful payment | Order #5 |
+| 3 | Status `paid`, but no payment | Order #10 |
+| 4 | `stock_qty = 0`, but the product is active | Product SKU-003 |
+| 5 | Reviews have not been moderated | Reviews #4, #6 |
+| 6 | Customer is blocked | `blocked@example.com` |
 
-## Как запустить
+## Running the Checks
 
 ### MySQL / MariaDB
 
@@ -48,59 +48,52 @@ mysql -u root -p < schema.sql
 mysql -u root -p shop < Queries.sql
 ```
 
-### PostgreSQL (адаптация)
+### PostgreSQL (Adaptation)
 
 ```sql
 -- AUTO_INCREMENT -> SERIAL / GENERATED ALWAYS AS IDENTITY
 -- TINYINT(1)      -> BOOLEAN
 -- ENUM(...)       -> CREATE TYPE ... AS ENUM (...)
--- обратные кавычки -> двойные кавычки (при необходимости)
+-- Backticks -> double quotes (if needed)
 ```
 
-### SQLite (быстрая проверка без сервера)
+### SQLite (Quick Check Without a Server)
 
-`run_checks.py` сам адаптирует схему под SQLite (`ENUM` → `TEXT`, `AUTO_INCREMENT` → `AUTOINCREMENT`,
-`TINYINT(1)` → `INTEGER`, `UNIQUE KEY` → `UNIQUE`) и выполняет все запросы из `Queries.sql`:
+`run_checks.py` adapts the schema to SQLite (`ENUM` → `TEXT`, `AUTO_INCREMENT` → `AUTOINCREMENT`,
+`TINYINT(1)` → `INTEGER`, `UNIQUE KEY` → `UNIQUE`) and executes every query from `Queries.sql`:
 
 ```bash
 python run_checks.py > artifacts/query-results.log
 ```
 
-Я сделал это специально, чтобы проверки можно было запустить без установки MySQL:
-реальный вывод лежит в `artifacts/query-results.log` — 26 запросов, ни одной ошибки.
+I made this specifically so checks can be run without installing MySQL.
+The actual output is in `artifacts/query-results.log`: 26 queries, no errors.
 
-## Примеры находок (результаты запросов)
+## Sample Findings (Query Results)
 
-| Запрос | Найдено |
+| Query | Finding |
 | :--- | :--- |
-| 7.1 · сумма заказа ≠ сумме позиций | заказ №4: расхождение 84.01 |
-| 7.2 · отменён, но оплачен | заказ №5 |
-| 2.3 · оплачен, но без платежа | заказ №10 |
-| 1.3 · активен, но нет в наличии | SKU-003 |
-| 6.2 · сводка аномалий | заказы №4, №5, №10 |
+| 7.1 · order total ≠ item sum | Order #4: 84.01 discrepancy |
+| 7.2 · canceled but paid | Order #5 |
+| 2.3 · paid without payment | Order #10 |
+| 1.3 · active but out of stock | SKU-003 |
+| 6.2 · anomaly summary | Orders #4, #5, #10 |
 
-## Какие SQL-навыки продемонстрированы
+## Demonstrated SQL Skills
 
-- `SELECT`, `WHERE`, `ORDER BY`, `LIMIT` — базовые выборки.
-- `INNER JOIN`, `LEFT JOIN`, `NOT EXISTS` — связность таблиц и поиск «дыр».
-- `GROUP BY` + `HAVING` — агрегация и фильтрация после группировки.
-- Подзапросы: `IN`, `NOT IN`, скалярный, коррелированный.
-- Оконные функции: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, нарастающий итог.
-- CTE (`WITH`), `UNION ALL` — читаемые многошаговые проверки.
-- `EXPLAIN`, индексы — базовая оценка производительности.
-- Проверки качества данных: дубли, NULL, расхождения сумм, невалидные даты.
+- `SELECT`, `WHERE`, `ORDER BY`, `LIMIT` — basic selection.
+- `INNER JOIN`, `LEFT JOIN`, `NOT EXISTS` — table relationships and missing records.
+- `GROUP BY` + `HAVING` — aggregation and filtering after grouping.
+- Subqueries: `IN`, `NOT IN`, scalar and correlated.
+- Window functions: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, running totals.
+- CTE (`WITH`), `UNION ALL` — readable multistep checks.
+- `EXPLAIN`, indexes — basic performance assessment.
+- Data quality checks: duplicates, NULL values, inconsistent amounts, invalid dates.
 
-> Зачем QA SQL: проверить данные после автотестов, найти расхождения между UI и БД,
-> подготовить тестовые данные и расследовать инциденты по логам.
+> Why QA needs SQL: verify data after automated tests, detect discrepancies between the UI and the database, prepare test data, and investigate incidents from logs.
 
-## Почему именно такие проверки
+## Why These Checks?
 
-Я специально не стал «чистить» тестовые данные. В реальной БД всегда есть спецсимволы,
-незаполненные поля и расхождения между заказом и платежом — если данные идеальные,
-SQL-проверка ничего не найдёт и не покажет навык. Поэтому в схему заложены
-шесть известных аномалий, а запросы 6.2 и 7.x собраны так, чтобы находить их
-не по конкретному ID, а по правилу (сумма, статус, наличие связи).
+I deliberately did not clean the test data. A real database always contains special characters, missing fields, and discrepancies between orders and payments. Perfect data would give SQL checks nothing to find and would not demonstrate the intended skill. The schema therefore contains six known anomalies; queries 6.2 and 7.x find them through rules (amount, status, existence of a relationship) rather than specific IDs.
 
-Отдельно признаюсь: сначала я написал `HAVING` с алиасом `diff`, и в SQLite это сработало,
-но в MySQL так писать надёжнее через повтор выражения. В `Queries.sql` оставил вариант,
-одинаково читаемый в обеих СУБД.
+I initially wrote `HAVING` with the `diff` alias; it worked in SQLite, but repeating the expression is more reliable in MySQL. `Queries.sql` uses a version that is equally readable in both databases.
