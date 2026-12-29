@@ -1,4 +1,4 @@
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [Five-minute QA/SQL evidence map](REVIEW.md)
 
 <p align="center">
   <img src="assets/qa-portfolio.svg" alt="QA Portfolio — risk-based and cross-layer testing" width="920">
