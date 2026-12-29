@@ -1,5 +1,7 @@
 # SQL data-quality checks
 
+[Русское краткое описание и кейсы SQL](../REVIEW.ru.md#sql--etl-сверка-качества) · [Evidence map](../REVIEW.md)
+
 The exercise uses a synthetic shop schema with customers, orders, payments,
 products, categories, order items and reviews. The original schema targets
 MySQL/MariaDB; the runner adapts the supported subset to real in-memory SQLite
