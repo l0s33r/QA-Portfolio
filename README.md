@@ -1,3 +1,5 @@
+**English** · [Русский](README.ru.md)
+
 <p align="center">
   <img src="assets/qa-portfolio.svg" alt="QA Portfolio — risk-based and cross-layer testing" width="920">
 </p>
