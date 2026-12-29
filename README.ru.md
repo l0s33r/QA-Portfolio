@@ -1,4 +1,4 @@
-[English](README.md) · **Русский**
+[English](README.md) · **Русский** · [Портфолио за 5 минут: проверяемые QA/SQL кейсы](REVIEW.ru.md)
 
 # QA Engineer Portfolio — тестирование и автоматизация
 
